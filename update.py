@@ -1,7 +1,6 @@
 import requests
 from bs4 import BeautifulSoup
 from datetime import datetime, timezone
-import re
 
 def get_page(url):
     headers = {"User-Agent": "Mozilla/5.0"}
@@ -9,21 +8,21 @@ def get_page(url):
     r.raise_for_status()
     return BeautifulSoup(r.text, "html.parser")
 
-def extract_text(soup, selector):
-    el = soup.select_one(selector)
-    return el.get_text(strip=True) if el else ""
-
 def main():
     calendar_url = "https://kingshot.net/de/calendar?kingdom=983"
     timeline_url = "https://kingshot.net/de/kingdom-timeline/983"
 
-    cal = get_page(calendar_url)
-    tl = get_page(timeline_url)
+    # Seiten laden (für spätere Erweiterung)
+    try:
+        cal = get_page(calendar_url)
+        tl = get_page(timeline_url)
+    except Exception as e:
+        print(f"Warning: Could not fetch pages: {e}")
 
-    # Basic status (you can expand the scraping later)
-    today = datetime.now(timezone.utc).strftime("%d %B %Y")
-    
-    # Simple fallback content (we'll improve scraping if needed)
+    # Aktuelles Datum + Uhrzeit (UTC)
+    now = datetime.now(timezone.utc)
+    timestamp = now.strftime("%d %B %Y, %H:%M UTC")
+
     html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -227,7 +226,7 @@ def main():
   </div>
 
   <div class="update-note">
-    Data last updated: {today}
+    Data last updated: {timestamp}
   </div>
 </div>
 </body>
@@ -235,7 +234,7 @@ def main():
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print("Updated index.html")
+    print(f"Updated index.html at {timestamp}")
 
 if __name__ == "__main__":
     main()
