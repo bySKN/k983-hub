@@ -1,20 +1,47 @@
-import requests
-from bs4 import BeautifulSoup
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from datetime import datetime, timezone, timedelta
-
-def get_page(url):
-    headers = {"User-Agent": "Mozilla/5.0"}
-    try:
-        r = requests.get(url, headers=headers, timeout=15)
-        r.raise_for_status()
-        return BeautifulSoup(r.text, "html.parser")
-    except Exception as e:
-        print(f"Fetch error: {e}")
-        return None
+import time
 
 def get_week_range(start_date):
     end_date = start_date + timedelta(days=6)
     return f"{start_date.strftime('%d %b')} – {end_date.strftime('%d %b')}"
+
+def setup_driver():
+    options = Options()
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1920,1080")
+    options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+    driver = webdriver.Chrome(options=options)
+    return driver
+
+def scrape_events(driver):
+    driver.get("https://kingshot.net/calendar?kingdom=983")
+    time.sleep(4)  # wait for JS
+
+    events = []
+    try:
+        # Wait for content
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located((By.TAG_NAME, "h2"))
+        )
+
+        # Extract visible event-like texts (adjust selectors if needed)
+        items = driver.find_elements(By.CSS_SELECTOR, "li, .event, div[class*='event']")
+        for item in items[:40]:  # limit
+            text = item.text.strip()
+            if text and len(text) > 5 and any(word in text.lower() for word in ["ends", "starts", "dec", "nov", "jan", "hero", "alliance", "kingdom", "sanctuary", "brawl"]):
+                events.append(text.split("\n")[0][:80])  # first line, truncated
+    except Exception as e:
+        print("Scraping warning:", e)
+
+    return list(dict.fromkeys(events))  # unique
 
 def main():
     now = datetime.now(timezone.utc)
@@ -31,34 +58,26 @@ def main():
     week3 = get_week_range(monday + timedelta(days=14))
     week4 = get_week_range(monday + timedelta(days=21))
 
-    # Fallback events (can be expanded with real scraping later)
-    this_week = [
-        ("Hero Rally · Gen 6", "Active"),
-        ("Kingdom of Power", "Active"),
-        ("Alliance Championship", "Active"),
-        ("Finder's Fortune", "Active", True),
-    ]
+    # Scrape
+    driver = setup_driver()
+    try:
+        scraped = scrape_events(driver)
+        print("Scraped events:", scraped[:10])
+    finally:
+        driver.quit()
 
-    next_week = [
-        ("Generation 7 Heroes & Pets", "7 Dec"),
-        ("Alliance Brawl", "Starts"),
-        ("Merchant Empire", "Starts"),
-        ("Swordland Showdown", "Starts"),
-        ("Sanctuary Battle", "8 Dec"),
-        ("Mystic Divination", "11 Dec"),
-    ]
+    # Use scraped if available, otherwise fallback
+    if scraped:
+        this_week = [(e, "Live") for e in scraped[:6]]
+        next_week = [(e, "Upcoming") for e in scraped[6:12]] or [("Check calendar", "Soon")]
+    else:
+        this_week = [("Hero Rally · Gen 6", "Active"), ("Kingdom of Power", "Active")]
+        next_week = [("Generation 7", "Soon"), ("Alliance Brawl", "Starts")]
 
-    week_after = [
-        ("Wavebound Voyage", "Estimated", True),
-        ("Champagne Fair", "21 Dec"),
-        ("More events", "TBD"),
-    ]
+    week_after = [("Future events", "Live data")]
+    week_after_that = [("More coming", "TBD")]
 
-    week_after_that = [
-        ("Future events", "Coming soon"),
-        ("Check in-game", "for details"),
-    ]
-
+    # Next unlock
     next_unlock_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
     days_to_gen7 = (next_unlock_date - today).days
     if days_to_gen7 <= 0:
@@ -75,7 +94,9 @@ def main():
         html = ""
         for e in events:
             est = " est" if len(e) > 2 and e[2] else ""
-            html += f'<div class="event{est}"><div><strong>{e[0]}</strong></div><div class="date">{e[1]}</div></div>\n'
+            name = e[0] if isinstance(e, tuple) else e
+            date = e[1] if isinstance(e, tuple) and len(e) > 1 else ""
+            html += f'<div class="event{est}"><div><strong>{name}</strong></div><div class="date">{date}</div></div>\n'
         return html
 
     html = f'''<!DOCTYPE html>
@@ -324,7 +345,7 @@ function toggleMore() {{
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"Updated at {timestamp} | Day {day_count}")
+    print(f"Updated at {timestamp} | Day {day_count} | Scraped {len(scraped)} items")
 
 if __name__ == "__main__":
     main()
