@@ -2,8 +2,8 @@ name: Update Kingdom 983 Hub
 
 on:
   schedule:
-    - cron: '0 6 * * *'   # jeden Tag um 06:00 UTC
-  workflow_dispatch:       # manuell auslösbar
+    - cron: '0 6 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,8 +12,10 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -26,10 +28,10 @@ jobs:
       - name: Run update script
         run: python update.py
 
-      - name: Commit and push if changed
+      - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add index.html
-          git diff --staged --quiet || git commit -m "Auto-update Kingdom 983 data"
+          git diff --staged --quiet || git commit -m "Auto-update Kingdom 983 data [skip ci]"
           git push
