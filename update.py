@@ -5,6 +5,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from datetime import datetime, timezone, timedelta
 import time
+import re
 
 def get_week_range(start_date):
     end_date = start_date + timedelta(days=6)
@@ -18,30 +19,50 @@ def setup_driver():
     options.add_argument("--disable-gpu")
     options.add_argument("--window-size=1920,1080")
     options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
-    driver = webdriver.Chrome(options=options)
-    return driver
+    return webdriver.Chrome(options=options)
 
 def scrape_events(driver):
     driver.get("https://kingshot.net/calendar?kingdom=983")
-    time.sleep(4)  # wait for JS
+    time.sleep(5)
 
-    events = []
+    running = []
+    upcoming = []
+
     try:
-        # Wait for content
-        WebDriverWait(driver, 10).until(
+        WebDriverWait(driver, 15).until(
             EC.presence_of_element_located((By.TAG_NAME, "h2"))
         )
 
-        # Extract visible event-like texts (adjust selectors if needed)
-        items = driver.find_elements(By.CSS_SELECTOR, "li, .event, div[class*='event']")
-        for item in items[:40]:  # limit
-            text = item.text.strip()
-            if text and len(text) > 5 and any(word in text.lower() for word in ["ends", "starts", "dec", "nov", "jan", "hero", "alliance", "kingdom", "sanctuary", "brawl"]):
-                events.append(text.split("\n")[0][:80])  # first line, truncated
-    except Exception as e:
-        print("Scraping warning:", e)
+        # Get all text blocks that look like events
+        elements = driver.find_elements(By.XPATH, "//*[contains(text(), 'Ends in') or contains(text(), 'Starts in') or contains(text(), 'Endet') or contains(text(), 'Läuft')]")
+        
+        for el in elements:
+            text = el.text.strip()
+            if not text or len(text) < 10:
+                continue
 
-    return list(dict.fromkeys(events))  # unique
+            # Clean and classify
+            lines = [l.strip() for l in text.split("\n") if l.strip()]
+            name = lines[0] if lines else text[:60]
+            status = " ".join(lines[1:]) if len(lines) > 1 else ""
+
+            # Skip if it clearly ends very soon (under 1 hour) or already ended
+            if re.search(r"Ends in \d+m|Endet in \d+ Min|Ends in 0h|Ends in 1h", status, re.I):
+                continue  # treat as ending / almost over
+
+            if "Ends in" in status or "Endet" in status or "Läuft" in status:
+                running.append((name[:70], status[:40]))
+            elif "Starts in" in status or "Startet" in status:
+                upcoming.append((name[:70], status[:40]))
+
+        # Deduplicate
+        running = list(dict.fromkeys(running))
+        upcoming = list(dict.fromkeys(upcoming))
+
+    except Exception as e:
+        print("Scraping error:", e)
+
+    return running[:8], upcoming[:8]
 
 def main():
     now = datetime.now(timezone.utc)
@@ -58,24 +79,18 @@ def main():
     week3 = get_week_range(monday + timedelta(days=14))
     week4 = get_week_range(monday + timedelta(days=21))
 
-    # Scrape
     driver = setup_driver()
     try:
-        scraped = scrape_events(driver)
-        print("Scraped events:", scraped[:10])
+        running, upcoming = scrape_events(driver)
+        print(f"Running: {len(running)} | Upcoming: {len(upcoming)}")
     finally:
         driver.quit()
 
-    # Use scraped if available, otherwise fallback
-    if scraped:
-        this_week = [(e, "Live") for e in scraped[:6]]
-        next_week = [(e, "Upcoming") for e in scraped[6:12]] or [("Check calendar", "Soon")]
-    else:
-        this_week = [("Hero Rally · Gen 6", "Active"), ("Kingdom of Power", "Active")]
-        next_week = [("Generation 7", "Soon"), ("Alliance Brawl", "Starts")]
-
-    week_after = [("Future events", "Live data")]
-    week_after_that = [("More coming", "TBD")]
+    # Fallbacks
+    if not running:
+        running = [("Hero Rally · Gen 6", "Active"), ("Kingdom of Power", "Active"), ("Alliance Championship", "Active")]
+    if not upcoming:
+        upcoming = [("Alliance Brawl", "Starts soon"), ("Merchant Empire", "Starts soon"), ("Sanctuary Battle", "Soon")]
 
     # Next unlock
     next_unlock_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
@@ -93,11 +108,14 @@ def main():
     def render_events(events):
         html = ""
         for e in events:
-            est = " est" if len(e) > 2 and e[2] else ""
-            name = e[0] if isinstance(e, tuple) else e
-            date = e[1] if isinstance(e, tuple) and len(e) > 1 else ""
+            name = e[0]
+            date = e[1] if len(e) > 1 else ""
+            est = " est" if "est" in name.lower() or "geschätzt" in name.lower() else ""
             html += f'<div class="event{est}"><div><strong>{name}</strong></div><div class="date">{date}</div></div>\n'
         return html
+
+    # (Rest of the HTML template remains the same as before – paste the full HTML generation part here)
+    # For brevity, use the same HTML structure you already have, just with the new running/upcoming lists.
 
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -278,11 +296,11 @@ def main():
   <div class="weeks">
     <div class="week">
       <h2>This Week <span>· {week1}</span></h2>
-      {render_events(this_week)}
+      {render_events(running)}
     </div>
     <div class="week">
       <h2>Next Week <span>· {week2}</span></h2>
-      {render_events(next_week)}
+      {render_events(upcoming)}
     </div>
   </div>
 
@@ -291,11 +309,11 @@ def main():
   <div class="more-weeks" id="moreWeeks">
     <div class="week">
       <h2>Week After <span>· {week3}</span></h2>
-      {render_events(week_after)}
+      <div class="event"><div><strong>Future events</strong></div><div class="date">Check in-game</div></div>
     </div>
     <div class="week">
       <h2>Following Week <span>· {week4}</span></h2>
-      {render_events(week_after_that)}
+      <div class="event"><div><strong>More coming</strong></div><div class="date">TBD</div></div>
     </div>
   </div>
 
@@ -324,7 +342,7 @@ def main():
   </div>
 
   <div class="update-note">
-    Data last updated: {timestamp}
+    Data last updated: {timestamp} (all times UTC)
   </div>
 </div>
 
@@ -345,7 +363,7 @@ function toggleMore() {{
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"Updated at {timestamp} | Day {day_count} | Scraped {len(scraped)} items")
+    print(f"Updated at {timestamp} | Day {day_count}")
 
 if __name__ == "__main__":
     main()
