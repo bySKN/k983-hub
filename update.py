@@ -1,8 +1,6 @@
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 from datetime import datetime, timezone, timedelta
 import time
 import re
@@ -23,46 +21,55 @@ def setup_driver():
 
 def scrape_events(driver):
     driver.get("https://kingshot.net/calendar?kingdom=983")
-    time.sleep(5)
+    time.sleep(6)
 
     running = []
     upcoming = []
 
     try:
-        WebDriverWait(driver, 15).until(
-            EC.presence_of_element_located((By.TAG_NAME, "h2"))
-        )
+        body_text = driver.find_element(By.TAG_NAME, "body").text
 
-        # Get all text blocks that look like events
-        elements = driver.find_elements(By.XPATH, "//*[contains(text(), 'Ends in') or contains(text(), 'Starts in') or contains(text(), 'Endet') or contains(text(), 'Läuft')]")
-        
-        for el in elements:
-            text = el.text.strip()
-            if not text or len(text) < 10:
+        # Split into potential event blocks
+        blocks = re.split(r'\n(?=[A-Z][a-zA-Z ]+\n)', body_text)
+
+        seen = set()
+
+        for block in blocks:
+            lines = [l.strip() for l in block.split("\n") if l.strip()]
+            if len(lines) < 2:
                 continue
 
-            # Clean and classify
-            lines = [l.strip() for l in text.split("\n") if l.strip()]
-            name = lines[0] if lines else text[:60]
-            status = " ".join(lines[1:]) if len(lines) > 1 else ""
+            name = lines[0]
+            if len(name) < 4 or len(name) > 60:
+                continue
+            if name in seen or name in ["Deals", "Events", "Packs", "Next", "Show", "View"]:
+                continue
 
-            # Skip if it clearly ends very soon (under 1 hour) or already ended
-            if re.search(r"Ends in \d+m|Endet in \d+ Min|Ends in 0h|Ends in 1h", status, re.I):
-                continue  # treat as ending / almost over
+            full = " ".join(lines)
 
-            if "Ends in" in status or "Endet" in status or "Läuft" in status:
-                running.append((name[:70], status[:40]))
-            elif "Starts in" in status or "Startet" in status:
-                upcoming.append((name[:70], status[:40]))
+            # Classify
+            if "Ends in" in full or "Endet" in full:
+                # Check if ending very soon (under ~3 hours)
+                if re.search(r"Ends in [0-2]h|Ends in \d+m", full):
+                    status = "Ending soon"
+                else:
+                    status = "Active"
+                running.append((name, status))
+                seen.add(name)
+            elif "Starts in" in full:
+                match = re.search(r"Starts in ([0-9dhm ]+)", full)
+                status = match.group(0) if match else "Starts soon"
+                upcoming.append((name, status))
+                seen.add(name)
 
-        # Deduplicate
-        running = list(dict.fromkeys(running))
-        upcoming = list(dict.fromkeys(upcoming))
+        # Limit and clean
+        running = running[:10]
+        upcoming = upcoming[:10]
 
     except Exception as e:
         print("Scraping error:", e)
 
-    return running[:8], upcoming[:8]
+    return running, upcoming
 
 def main():
     now = datetime.now(timezone.utc)
@@ -83,14 +90,24 @@ def main():
     try:
         running, upcoming = scrape_events(driver)
         print(f"Running: {len(running)} | Upcoming: {len(upcoming)}")
+        print("Running sample:", running[:3])
+        print("Upcoming sample:", upcoming[:3])
     finally:
         driver.quit()
 
-    # Fallbacks
+    # Fallbacks if scraping fails
     if not running:
-        running = [("Hero Rally · Gen 6", "Active"), ("Kingdom of Power", "Active"), ("Alliance Championship", "Active")]
+        running = [
+            ("Hero Rally · Gen 6", "Active"),
+            ("Kingdom of Power", "Active"),
+            ("Alliance Championship", "Active"),
+        ]
     if not upcoming:
-        upcoming = [("Alliance Brawl", "Starts soon"), ("Merchant Empire", "Starts soon"), ("Sanctuary Battle", "Soon")]
+        upcoming = [
+            ("Alliance Brawl", "Starts soon"),
+            ("Merchant Empire", "Starts soon"),
+            ("Sanctuary Battle", "Soon"),
+        ]
 
     # Next unlock
     next_unlock_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
@@ -110,12 +127,9 @@ def main():
         for e in events:
             name = e[0]
             date = e[1] if len(e) > 1 else ""
-            est = " est" if "est" in name.lower() or "geschätzt" in name.lower() else ""
+            est = " est" if "Estimated" in name or "Geschätzt" in name else ""
             html += f'<div class="event{est}"><div><strong>{name}</strong></div><div class="date">{date}</div></div>\n'
         return html
-
-    # (Rest of the HTML template remains the same as before – paste the full HTML generation part here)
-    # For brevity, use the same HTML structure you already have, just with the new running/upcoming lists.
 
     html = f'''<!DOCTYPE html>
 <html lang="en">
