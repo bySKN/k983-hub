@@ -62,7 +62,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
-    margin-bottom: 2.5rem;
+    margin-bottom: 1rem;
   }
   @media (max-width: 800px) {
     .weeks { grid-template-columns: 1fr; }
@@ -97,6 +97,29 @@
     color: var(--muted);
     font-size: 0.8rem;
   }
+  .more-weeks {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .more-weeks.show { display: grid; }
+  @media (max-width: 800px) {
+    .more-weeks { grid-template-columns: 1fr; }
+  }
+  .toggle-btn {
+    display: block;
+    margin: 0.5rem auto 2rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.6rem 1.4rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+  .toggle-btn:hover { color: var(--text); border-color: #444; }
   .timeline { margin-top: 1rem; }
   .timeline h2 {
     font-size: 0.8rem;
@@ -153,13 +176,40 @@
 
   <div class="weeks">
     <div class="week">
-      <h2>This Week <span>· November 30 – December 6, 2026</span></h2>
-      <div class="event"><div><strong>Hero Rally · Gen 6</strong></div><div class="date">Ends soon</div></div><div class="event"><div><strong>Kingdom of Power</strong></div><div class="date">Active</div></div><div class="event"><div><strong>Alliance Championship</strong></div><div class="date">Active</div></div><div class="event est"><div><strong>Finder's Fortune</strong></div><div class="date">Active</div></div>
-    </div>
+      <h2>This Week <span>· 30 Nov – 06 Dec</span></h2>
+      <div class="event"><div><strong>Hero Rally · Gen 6</strong></div><div class="date">Active</div></div>
+<div class="event"><div><strong>Kingdom of Power</strong></div><div class="date">Active</div></div>
+<div class="event"><div><strong>Alliance Championship</strong></div><div class="date">Active</div></div>
+<div class="event est"><div><strong>Finder's Fortune</strong></div><div class="date">Active</div></div>
 
+    </div>
     <div class="week">
       <h2>Next Week <span>· 07 Dec – 13 Dec</span></h2>
-      <div class="event"><div><strong>Generation 7 Heroes & Pets</strong></div><div class="date">7 Dec</div></div><div class="event"><div><strong>Alliance Brawl</strong></div><div class="date">Starts</div></div><div class="event"><div><strong>Merchant Empire</strong></div><div class="date">Starts</div></div><div class="event"><div><strong>Swordland Showdown</strong></div><div class="date">Starts</div></div><div class="event"><div><strong>Sanctuary Battle</strong></div><div class="date">8 Dec</div></div><div class="event"><div><strong>Mystic Divination</strong></div><div class="date">11 Dec</div></div>
+      <div class="event"><div><strong>Generation 7 Heroes & Pets</strong></div><div class="date">7 Dec</div></div>
+<div class="event"><div><strong>Alliance Brawl</strong></div><div class="date">Starts</div></div>
+<div class="event"><div><strong>Merchant Empire</strong></div><div class="date">Starts</div></div>
+<div class="event"><div><strong>Swordland Showdown</strong></div><div class="date">Starts</div></div>
+<div class="event"><div><strong>Sanctuary Battle</strong></div><div class="date">8 Dec</div></div>
+<div class="event"><div><strong>Mystic Divination</strong></div><div class="date">11 Dec</div></div>
+
+    </div>
+  </div>
+
+  <button class="toggle-btn" onclick="toggleMore()">Show next 2 weeks</button>
+
+  <div class="more-weeks" id="moreWeeks">
+    <div class="week">
+      <h2>Week After <span>· 14 Dec – 20 Dec</span></h2>
+      <div class="event est"><div><strong>Wavebound Voyage</strong></div><div class="date">Estimated</div></div>
+<div class="event"><div><strong>Champagne Fair</strong></div><div class="date">21 Dec</div></div>
+<div class="event"><div><strong>More events</strong></div><div class="date">TBD</div></div>
+
+    </div>
+    <div class="week">
+      <h2>Following Week <span>· 21 Dec – 27 Dec</span></h2>
+      <div class="event"><div><strong>Future events</strong></div><div class="date">Coming soon</div></div>
+<div class="event"><div><strong>Check in-game</strong></div><div class="date">for details</div></div>
+
     </div>
   </div>
 
@@ -188,8 +238,21 @@
   </div>
 
   <div class="update-note">
-    Data last updated: 06 December 2026, 21:04 UTC
+    Data last updated: 06 December 2026, 21:16 UTC
   </div>
 </div>
+
+<script>
+function toggleMore() {
+  const el = document.getElementById('moreWeeks');
+  const btn = document.querySelector('.toggle-btn');
+  el.classList.toggle('show');
+  if (el.classList.contains('show')) {
+    btn.textContent = 'Hide next 2 weeks';
+  } else {
+    btn.textContent = 'Show next 2 weeks';
+  }
+}
+</script>
 </body>
 </html>
