@@ -18,7 +18,6 @@ def setup_driver():
     options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
     return webdriver.Chrome(options=options)
 
-# Known classification
 EVENT_NAMES = {
     "Hero Rally", "Kingdom of Power", "Alliance Championship", "Finder's Fortune",
     "Alliance Brawl", "Merchant Empire", "Swordland Showdown", "Armament Competition",
@@ -39,7 +38,7 @@ def get_type(name):
     for p in PACK_NAMES:
         if p.lower() in name.lower():
             return "pack"
-    return "event"  # default
+    return "event"
 
 def scrape_events(driver):
     driver.get("https://kingshot.net/calendar?kingdom=983")
@@ -51,7 +50,6 @@ def scrape_events(driver):
     try:
         body = driver.find_element(By.TAG_NAME, "body").text
         lines = body.split("\n")
-
         known = list(EVENT_NAMES | PACK_NAMES)
 
         for i, line in enumerate(lines):
@@ -114,7 +112,6 @@ def main():
     finally:
         driver.quit()
 
-    # Strong fallbacks with types
     if len(running) < 3:
         running = [
             ("Hero Rally · Gen 6", "Active", "event"),
@@ -354,25 +351,25 @@ def main():
 
   <div class="weeks">
     <div class="week">
-      <h2>This Week <span>· {week1}</span></h2>
+      <h2>Current Week <span>· {week1}</span></h2>
       {render_events(running)}
     </div>
     <div class="week">
-      <h2>Next Week <span>· {week2}</span></h2>
+      <h2>Upcoming Week <span>· {week2}</span></h2>
       {render_events(upcoming)}
     </div>
   </div>
 
-  <button class="toggle-btn" onclick="toggleMore()">Show next 2 weeks</button>
+  <button class="toggle-btn" onclick="toggleMore()">Show further weeks</button>
 
   <div class="more-weeks" id="moreWeeks">
     <div class="week">
-      <h2>Week After Next <span>· {week3}</span></h2>
+      <h2>In 2 Weeks <span>· {week3}</span></h2>
       <div class="event"><div><span class="badge event">Event</span><strong>Wavebound Voyage</strong></div><div class="date">Estimated</div></div>
       <div class="event"><div><span class="badge event">Event</span><strong>Champagne Fair</strong></div><div class="date">21 Dec</div></div>
     </div>
     <div class="week">
-      <h2>Following Week <span>· {week4}</span></h2>
+      <h2>In 3 Weeks <span>· {week4}</span></h2>
       <div class="event"><div><span class="badge event">Event</span><strong>More events</strong></div><div class="date">Check in-game</div></div>
     </div>
   </div>
@@ -412,9 +409,9 @@ function toggleMore() {{
   const btn = document.querySelector('.toggle-btn');
   el.classList.toggle('show');
   if (el.classList.contains('show')) {{
-    btn.textContent = 'Hide next 2 weeks';
+    btn.textContent = 'Hide further weeks';
   }} else {{
-    btn.textContent = 'Show next 2 weeks';
+    btn.textContent = 'Show further weeks';
   }}
 }}
 </script>
