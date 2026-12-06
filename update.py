@@ -1,27 +1,80 @@
 import requests
 from bs4 import BeautifulSoup
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+import re
 
 def get_page(url):
     headers = {"User-Agent": "Mozilla/5.0"}
-    r = requests.get(url, headers=headers, timeout=15)
-    r.raise_for_status()
-    return BeautifulSoup(r.text, "html.parser")
+    try:
+        r = requests.get(url, headers=headers, timeout=15)
+        r.raise_for_status()
+        return BeautifulSoup(r.text, "html.parser")
+    except Exception as e:
+        print(f"Fetch error: {e}")
+        return None
+
+def get_week_range(start_date):
+    end_date = start_date + timedelta(days=6)
+    return f"{start_date.strftime('%d %b')} – {end_date.strftime('%d %b')}"
 
 def main():
-    calendar_url = "https://kingshot.net/de/calendar?kingdom=983"
-    timeline_url = "https://kingshot.net/de/kingdom-timeline/983"
-
-    # Seiten laden (für spätere Erweiterung)
-    try:
-        cal = get_page(calendar_url)
-        tl = get_page(timeline_url)
-    except Exception as e:
-        print(f"Warning: Could not fetch pages: {e}")
-
-    # Aktuelles Datum + Uhrzeit (UTC)
     now = datetime.now(timezone.utc)
     timestamp = now.strftime("%d %B %Y, %H:%M UTC")
+
+    # Kingdom open date
+    open_date = datetime(2025, 9, 11, tzinfo=timezone.utc)
+    day_count = (now.date() - open_date.date()).days + 1
+
+    # Current week start (Monday)
+    today = now.date()
+    monday = today - timedelta(days=today.weekday())
+    next_monday = monday + timedelta(days=7)
+
+    this_week_label = get_week_range(monday)
+    next_week_label = get_week_range(next_monday)
+
+    # Try to scrape calendar
+    cal = get_page("https://kingshot.net/calendar?kingdom=983")
+    tl = get_page("https://kingshot.net/kingdom-timeline/983")
+
+    # Default / fallback events (will be replaced if scraping works better later)
+    this_week_events = [
+        ("Hero Rally · Gen 6", "Ends soon"),
+        ("Kingdom of Power", "Active"),
+        ("Alliance Championship", "Active"),
+        ("Finder's Fortune", "Active", True),
+    ]
+
+    next_week_events = [
+        ("Generation 7 Heroes & Pets", "7 Dec"),
+        ("Alliance Brawl", "Starts"),
+        ("Merchant Empire", "Starts"),
+        ("Swordland Showdown", "Starts"),
+        ("Sanctuary Battle", "8 Dec"),
+        ("Mystic Divination", "11 Dec"),
+    ]
+
+    # Simple scraping attempt for week header and some events
+    if cal:
+        # Try to find week title
+        for h2 in cal.find_all("h2"):
+            text = h2.get_text(strip=True)
+            if "–" in text or "-" in text and any(m in text for m in ["Nov", "Dec", "Jan"]):
+                this_week_label = text
+                break
+
+    # Next unlock logic
+    next_unlock_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
+    days_to_gen7 = (next_unlock_date - today).days
+    if days_to_gen7 <= 0:
+        next_unlock_text = "Passed"
+        next_unlock_small = "Gen 7 is available"
+    elif days_to_gen7 == 1:
+        next_unlock_text = "Tomorrow"
+        next_unlock_small = "Gen 7 Heroes & Pets"
+    else:
+        next_unlock_text = f"In {days_to_gen7} days"
+        next_unlock_small = "Gen 7 Heroes & Pets"
 
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -150,14 +203,14 @@ def main():
 <div class="wrap">
   <header>
     <h1>Kingdom 983</h1>
-    <div class="meta">Day 452 · Opened 11 Sep 2025</div>
+    <div class="meta">Day {day_count} · Opened 11 Sep 2025</div>
   </header>
 
   <div class="top-stats">
     <div class="stat">
       <label>Generation</label>
       <div class="big">6</div>
-      <div class="small">Next: Gen 7 · 7 Dec</div>
+      <div class="small">Next: Gen 7</div>
     </div>
     <div class="stat">
       <label>Truegold</label>
@@ -166,8 +219,8 @@ def main():
     </div>
     <div class="stat">
       <label>Next Big Unlock</label>
-      <div class="big">Tomorrow</div>
-      <div class="small">Gen 7 Heroes & Pets</div>
+      <div class="big">{next_unlock_text}</div>
+      <div class="small">{next_unlock_small}</div>
     </div>
     <div class="stat">
       <label>Unlocks</label>
@@ -178,26 +231,13 @@ def main():
 
   <div class="weeks">
     <div class="week">
-      <h2>This Week <span>· 30 Nov – 6 Dec</span></h2>
-      <div class="event"><div><strong>Hero Rally</strong> · Gen 6</div><div class="date">Ends 7 Dec</div></div>
-      <div class="event"><div><strong>Kingdom of Power</strong></div><div class="date">Ends 8 Dec</div></div>
-      <div class="event"><div><strong>Alliance Championship</strong></div><div class="date">Ends 7 Dec</div></div>
-      <div class="event est"><div><strong>Finder's Fortune</strong></div><div class="date">6–9 Dec</div></div>
-      <div class="event"><div><strong>Custom Pet Chest · Enhance Gear</strong></div><div class="date">Active</div></div>
-      <div class="event"><div><strong>Hall of Governors Pack · Master's Collection</strong></div><div class="date">Active</div></div>
+      <h2>This Week <span>· {this_week_label}</span></h2>
+      {''.join([f'<div class="event{" est" if len(e)>2 and e[2] else ""}"><div><strong>{e[0]}</strong></div><div class="date">{e[1]}</div></div>' for e in this_week_events])}
     </div>
 
     <div class="week">
-      <h2>Next Week <span>· 7–13 Dec</span></h2>
-      <div class="event"><div><strong>Generation 7 Heroes & Pets</strong></div><div class="date">7 Dec</div></div>
-      <div class="event"><div><strong>Alliance Brawl</strong></div><div class="date">Starts 7 Dec</div></div>
-      <div class="event"><div><strong>Merchant Empire</strong></div><div class="date">Starts 7 Dec</div></div>
-      <div class="event"><div><strong>Swordland Showdown</strong></div><div class="date">Starts 7 Dec</div></div>
-      <div class="event"><div><strong>Armament Competition</strong></div><div class="date">Starts 7 Dec</div></div>
-      <div class="event"><div><strong>Sanctuary Battle</strong></div><div class="date">8 Dec</div></div>
-      <div class="event est"><div><strong>Call of the Sovereign</strong></div><div class="date">8 Dec</div></div>
-      <div class="event"><div><strong>Officer Project · Master's Collection</strong></div><div class="date">9 Dec</div></div>
-      <div class="event"><div><strong>Mystic Divination</strong></div><div class="date">11 Dec</div></div>
+      <h2>Next Week <span>· {next_week_label}</span></h2>
+      {''.join([f'<div class="event"><div><strong>{e[0]}</strong></div><div class="date">{e[1]}</div></div>' for e in next_week_events])}
     </div>
   </div>
 
@@ -234,7 +274,7 @@ def main():
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"Updated index.html at {timestamp}")
+    print(f"Updated index.html at {timestamp} | Day {day_count}")
 
 if __name__ == "__main__":
     main()
