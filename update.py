@@ -3,7 +3,6 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from datetime import datetime, timezone, timedelta
 import time
-import re
 
 def get_week_range(start_date):
     end_date = start_date + timedelta(days=6)
@@ -19,6 +18,29 @@ def setup_driver():
     options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
     return webdriver.Chrome(options=options)
 
+# Known classification
+EVENT_NAMES = {
+    "Hero Rally", "Kingdom of Power", "Alliance Championship", "Finder's Fortune",
+    "Alliance Brawl", "Merchant Empire", "Swordland Showdown", "Armament Competition",
+    "Sanctuary Battle", "Call of the Sovereign", "Mystic Divination", "Wavebound Voyage",
+    "Champagne Fair", "Officer Project", "Hero Ascension Fund"
+}
+
+PACK_NAMES = {
+    "Custom Pet Chest", "Enhance Gear", "Hall of Governors", "Master's Collection",
+    "Wishful Emporium", "Hall of Heroes", "Treasure Cove", "Conqueror Pack",
+    "Custom Selection", "Treasure Cove Pack"
+}
+
+def get_type(name):
+    for e in EVENT_NAMES:
+        if e.lower() in name.lower():
+            return "event"
+    for p in PACK_NAMES:
+        if p.lower() in name.lower():
+            return "pack"
+    return "event"  # default
+
 def scrape_events(driver):
     driver.get("https://kingshot.net/calendar?kingdom=983")
     time.sleep(6)
@@ -28,18 +50,10 @@ def scrape_events(driver):
 
     try:
         body = driver.find_element(By.TAG_NAME, "body").text
-
-        # Known good events we want to catch
-        known = [
-            "Hero Rally", "Kingdom of Power", "Alliance Championship", "Finder's Fortune",
-            "Alliance Brawl", "Merchant Empire", "Swordland Showdown", "Armament Competition",
-            "Sanctuary Battle", "Call of the Sovereign", "Mystic Divination", "Wavebound Voyage",
-            "Champagne Fair", "Custom Pet Chest", "Enhance Gear", "Hall of Governors",
-            "Master's Collection", "Wishful Emporium", "Hall of Heroes", "Treasure Cove",
-            "Conqueror Pack", "Officer Project", "Hero Ascension Fund"
-        ]
-
         lines = body.split("\n")
+
+        known = list(EVENT_NAMES | PACK_NAMES)
+
         for i, line in enumerate(lines):
             line = line.strip()
             if not line:
@@ -47,23 +61,26 @@ def scrape_events(driver):
             for name in known:
                 if name.lower() in line.lower() and len(line) < 80:
                     context = " ".join(lines[max(0, i-1):i+4])
+                    typ = get_type(name)
                     if "Ends in" in context or "Endet" in context:
-                        status = "Active" if "Ends in" in context else "Running"
-                        if (name, status) not in running:
-                            running.append((name, status))
+                        status = "Active"
+                        item = (name, status, typ)
+                        if item not in running:
+                            running.append(item)
                     elif "Starts in" in context:
                         status = "Starts soon"
-                        if (name, status) not in upcoming:
-                            upcoming.append((name, status))
+                        item = (name, status, typ)
+                        if item not in upcoming:
+                            upcoming.append(item)
                     break
 
-        # Deduplicate while preserving order
         def unique(lst):
             seen = set()
             out = []
             for item in lst:
-                if item[0] not in seen:
-                    seen.add(item[0])
+                key = item[0]
+                if key not in seen:
+                    seen.add(key)
                     out.append(item)
             return out
 
@@ -97,24 +114,26 @@ def main():
     finally:
         driver.quit()
 
-    # Strong fallbacks so weeks are never empty
+    # Strong fallbacks with types
     if len(running) < 3:
         running = [
-            ("Hero Rally · Gen 6", "Active"),
-            ("Kingdom of Power", "Active"),
-            ("Alliance Championship", "Active"),
-            ("Finder's Fortune", "Active"),
+            ("Hero Rally · Gen 6", "Active", "event"),
+            ("Kingdom of Power", "Active", "event"),
+            ("Alliance Championship", "Active", "event"),
+            ("Finder's Fortune", "Active", "event"),
+            ("Custom Pet Chest", "Active", "pack"),
+            ("Enhance Gear", "Active", "pack"),
         ]
     if len(upcoming) < 3:
         upcoming = [
-            ("Alliance Brawl", "Starts"),
-            ("Merchant Empire", "Starts"),
-            ("Swordland Showdown", "Starts"),
-            ("Sanctuary Battle", "8 Dec"),
-            ("Mystic Divination", "11 Dec"),
+            ("Alliance Brawl", "Starts", "event"),
+            ("Merchant Empire", "Starts", "event"),
+            ("Swordland Showdown", "Starts", "event"),
+            ("Sanctuary Battle", "8 Dec", "event"),
+            ("Mystic Divination", "11 Dec", "event"),
+            ("Conqueror Pack", "Soon", "pack"),
         ]
 
-    # Next unlock
     next_unlock_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
     days_to_gen7 = (next_unlock_date - today).days
     if days_to_gen7 <= 0:
@@ -132,8 +151,10 @@ def main():
         for e in events:
             name = e[0]
             date = e[1] if len(e) > 1 else ""
+            typ = e[2] if len(e) > 2 else "event"
             est = " est" if "Estimated" in name or "Geschätzt" in name else ""
-            html += f'<div class="event{est}"><div><strong>{name}</strong></div><div class="date">{date}</div></div>\n'
+            badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
+            html += f'<div class="event{est}"><div>{badge}<strong>{name}</strong></div><div class="date">{date}</div></div>\n'
         return html
 
     html = f'''<!DOCTYPE html>
@@ -235,6 +256,25 @@ def main():
     color: var(--muted);
     font-size: 0.8rem;
   }}
+  .badge {{
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }}
+  .badge.event {{
+    background: #1e3a5f;
+    color: #93c5fd;
+  }}
+  .badge.pack {{
+    background: #3f2e1e;
+    color: #fbbf24;
+  }}
   .more-weeks {{
     display: none;
     grid-template-columns: 1fr 1fr;
@@ -328,12 +368,12 @@ def main():
   <div class="more-weeks" id="moreWeeks">
     <div class="week">
       <h2>Week After Next <span>· {week3}</span></h2>
-      <div class="event"><div><strong>Wavebound Voyage</strong></div><div class="date">Estimated</div></div>
-      <div class="event"><div><strong>Champagne Fair</strong></div><div class="date">21 Dec</div></div>
+      <div class="event"><div><span class="badge event">Event</span><strong>Wavebound Voyage</strong></div><div class="date">Estimated</div></div>
+      <div class="event"><div><span class="badge event">Event</span><strong>Champagne Fair</strong></div><div class="date">21 Dec</div></div>
     </div>
     <div class="week">
       <h2>Following Week <span>· {week4}</span></h2>
-      <div class="event"><div><strong>More events</strong></div><div class="date">Check in-game</div></div>
+      <div class="event"><div><span class="badge event">Event</span><strong>More events</strong></div><div class="date">Check in-game</div></div>
     </div>
   </div>
 
