@@ -1,7 +1,6 @@
 import requests
 from bs4 import BeautifulSoup
 from datetime import datetime, timezone, timedelta
-import re
 
 def get_page(url):
     headers = {"User-Agent": "Mozilla/5.0"}
@@ -21,31 +20,26 @@ def main():
     now = datetime.now(timezone.utc)
     timestamp = now.strftime("%d %B %Y, %H:%M UTC")
 
-    # Kingdom open date
     open_date = datetime(2025, 9, 11, tzinfo=timezone.utc)
     day_count = (now.date() - open_date.date()).days + 1
 
-    # Current week start (Monday)
     today = now.date()
     monday = today - timedelta(days=today.weekday())
-    next_monday = monday + timedelta(days=7)
 
-    this_week_label = get_week_range(monday)
-    next_week_label = get_week_range(next_monday)
+    week1 = get_week_range(monday)
+    week2 = get_week_range(monday + timedelta(days=7))
+    week3 = get_week_range(monday + timedelta(days=14))
+    week4 = get_week_range(monday + timedelta(days=21))
 
-    # Try to scrape calendar
-    cal = get_page("https://kingshot.net/calendar?kingdom=983")
-    tl = get_page("https://kingshot.net/kingdom-timeline/983")
-
-    # Default / fallback events (will be replaced if scraping works better later)
-    this_week_events = [
-        ("Hero Rally · Gen 6", "Ends soon"),
+    # Fallback events (can be expanded with real scraping later)
+    this_week = [
+        ("Hero Rally · Gen 6", "Active"),
         ("Kingdom of Power", "Active"),
         ("Alliance Championship", "Active"),
         ("Finder's Fortune", "Active", True),
     ]
 
-    next_week_events = [
+    next_week = [
         ("Generation 7 Heroes & Pets", "7 Dec"),
         ("Alliance Brawl", "Starts"),
         ("Merchant Empire", "Starts"),
@@ -54,27 +48,35 @@ def main():
         ("Mystic Divination", "11 Dec"),
     ]
 
-    # Simple scraping attempt for week header and some events
-    if cal:
-        # Try to find week title
-        for h2 in cal.find_all("h2"):
-            text = h2.get_text(strip=True)
-            if "–" in text or "-" in text and any(m in text for m in ["Nov", "Dec", "Jan"]):
-                this_week_label = text
-                break
+    week_after = [
+        ("Wavebound Voyage", "Estimated", True),
+        ("Champagne Fair", "21 Dec"),
+        ("More events", "TBD"),
+    ]
 
-    # Next unlock logic
+    week_after_that = [
+        ("Future events", "Coming soon"),
+        ("Check in-game", "for details"),
+    ]
+
     next_unlock_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
     days_to_gen7 = (next_unlock_date - today).days
     if days_to_gen7 <= 0:
-        next_unlock_text = "Passed"
-        next_unlock_small = "Gen 7 is available"
+        next_unlock_text = "Available"
+        next_unlock_small = "Gen 7 is live"
     elif days_to_gen7 == 1:
         next_unlock_text = "Tomorrow"
         next_unlock_small = "Gen 7 Heroes & Pets"
     else:
         next_unlock_text = f"In {days_to_gen7} days"
         next_unlock_small = "Gen 7 Heroes & Pets"
+
+    def render_events(events):
+        html = ""
+        for e in events:
+            est = " est" if len(e) > 2 and e[2] else ""
+            html += f'<div class="event{est}"><div><strong>{e[0]}</strong></div><div class="date">{e[1]}</div></div>\n'
+        return html
 
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -140,7 +142,7 @@ def main():
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
-    margin-bottom: 2.5rem;
+    margin-bottom: 1rem;
   }}
   @media (max-width: 800px) {{
     .weeks {{ grid-template-columns: 1fr; }}
@@ -175,6 +177,29 @@ def main():
     color: var(--muted);
     font-size: 0.8rem;
   }}
+  .more-weeks {{
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }}
+  .more-weeks.show {{ display: grid; }}
+  @media (max-width: 800px) {{
+    .more-weeks {{ grid-template-columns: 1fr; }}
+  }}
+  .toggle-btn {{
+    display: block;
+    margin: 0.5rem auto 2rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.6rem 1.4rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }}
+  .toggle-btn:hover {{ color: var(--text); border-color: #444; }}
   .timeline {{ margin-top: 1rem; }}
   .timeline h2 {{
     font-size: 0.8rem;
@@ -231,13 +256,25 @@ def main():
 
   <div class="weeks">
     <div class="week">
-      <h2>This Week <span>· {this_week_label}</span></h2>
-      {''.join([f'<div class="event{" est" if len(e)>2 and e[2] else ""}"><div><strong>{e[0]}</strong></div><div class="date">{e[1]}</div></div>' for e in this_week_events])}
+      <h2>This Week <span>· {week1}</span></h2>
+      {render_events(this_week)}
     </div>
-
     <div class="week">
-      <h2>Next Week <span>· {next_week_label}</span></h2>
-      {''.join([f'<div class="event"><div><strong>{e[0]}</strong></div><div class="date">{e[1]}</div></div>' for e in next_week_events])}
+      <h2>Next Week <span>· {week2}</span></h2>
+      {render_events(next_week)}
+    </div>
+  </div>
+
+  <button class="toggle-btn" onclick="toggleMore()">Show next 2 weeks</button>
+
+  <div class="more-weeks" id="moreWeeks">
+    <div class="week">
+      <h2>Week After <span>· {week3}</span></h2>
+      {render_events(week_after)}
+    </div>
+    <div class="week">
+      <h2>Following Week <span>· {week4}</span></h2>
+      {render_events(week_after_that)}
     </div>
   </div>
 
@@ -269,12 +306,25 @@ def main():
     Data last updated: {timestamp}
   </div>
 </div>
+
+<script>
+function toggleMore() {{
+  const el = document.getElementById('moreWeeks');
+  const btn = document.querySelector('.toggle-btn');
+  el.classList.toggle('show');
+  if (el.classList.contains('show')) {{
+    btn.textContent = 'Hide next 2 weeks';
+  }} else {{
+    btn.textContent = 'Show next 2 weeks';
+  }}
+}}
+</script>
 </body>
 </html>'''
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"Updated index.html at {timestamp} | Day {day_count}")
+    print(f"Updated at {timestamp} | Day {day_count}")
 
 if __name__ == "__main__":
     main()
