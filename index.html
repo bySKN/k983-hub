@@ -97,6 +97,25 @@
     color: var(--muted);
     font-size: 0.8rem;
   }
+  .badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }
+  .badge.event {
+    background: #1e3a5f;
+    color: #93c5fd;
+  }
+  .badge.pack {
+    background: #3f2e1e;
+    color: #fbbf24;
+  }
   .more-weeks {
     display: none;
     grid-template-columns: 1fr 1fr;
@@ -177,26 +196,26 @@
   <div class="weeks">
     <div class="week">
       <h2>This Week <span>· 30 Nov – 06 Dec</span></h2>
-      <div class="event"><div><strong>Hero Rally</strong></div><div class="date">Active</div></div>
-<div class="event"><div><strong>Treasure Cove</strong></div><div class="date">Active</div></div>
-<div class="event"><div><strong>Kingdom of Power</strong></div><div class="date">Active</div></div>
-<div class="event"><div><strong>Alliance Championship</strong></div><div class="date">Active</div></div>
-<div class="event"><div><strong>Finder's Fortune</strong></div><div class="date">Active</div></div>
-<div class="event"><div><strong>Custom Pet Chest</strong></div><div class="date">Active</div></div>
-<div class="event"><div><strong>Enhance Gear</strong></div><div class="date">Active</div></div>
-<div class="event"><div><strong>Hall of Governors</strong></div><div class="date">Active</div></div>
+      <div class="event"><div><span class="badge event">Event</span><strong>Hero Rally</strong></div><div class="date">Active</div></div>
+<div class="event"><div><span class="badge pack">Pack</span><strong>Treasure Cove</strong></div><div class="date">Active</div></div>
+<div class="event"><div><span class="badge event">Event</span><strong>Kingdom of Power</strong></div><div class="date">Active</div></div>
+<div class="event"><div><span class="badge event">Event</span><strong>Alliance Championship</strong></div><div class="date">Active</div></div>
+<div class="event"><div><span class="badge event">Event</span><strong>Finder's Fortune</strong></div><div class="date">Active</div></div>
+<div class="event"><div><span class="badge pack">Pack</span><strong>Custom Pet Chest</strong></div><div class="date">Active</div></div>
+<div class="event"><div><span class="badge pack">Pack</span><strong>Enhance Gear</strong></div><div class="date">Active</div></div>
+<div class="event"><div><span class="badge pack">Pack</span><strong>Hall of Governors</strong></div><div class="date">Active</div></div>
 
     </div>
     <div class="week">
       <h2>Next Week <span>· 07 Dec – 13 Dec</span></h2>
-      <div class="event"><div><strong>Alliance Brawl</strong></div><div class="date">Starts soon</div></div>
-<div class="event"><div><strong>Alliance Championship</strong></div><div class="date">Starts soon</div></div>
-<div class="event"><div><strong>Armament Competition</strong></div><div class="date">Starts soon</div></div>
-<div class="event"><div><strong>Custom Pet Chest</strong></div><div class="date">Starts soon</div></div>
-<div class="event"><div><strong>Enhance Gear</strong></div><div class="date">Starts soon</div></div>
-<div class="event"><div><strong>Hero Ascension Fund</strong></div><div class="date">Starts soon</div></div>
-<div class="event"><div><strong>Hero Rally</strong></div><div class="date">Starts soon</div></div>
-<div class="event"><div><strong>Merchant Empire</strong></div><div class="date">Starts soon</div></div>
+      <div class="event"><div><span class="badge event">Event</span><strong>Alliance Brawl</strong></div><div class="date">Starts soon</div></div>
+<div class="event"><div><span class="badge event">Event</span><strong>Alliance Championship</strong></div><div class="date">Starts soon</div></div>
+<div class="event"><div><span class="badge event">Event</span><strong>Armament Competition</strong></div><div class="date">Starts soon</div></div>
+<div class="event"><div><span class="badge pack">Pack</span><strong>Custom Pet Chest</strong></div><div class="date">Starts soon</div></div>
+<div class="event"><div><span class="badge pack">Pack</span><strong>Custom Selection</strong></div><div class="date">Starts soon</div></div>
+<div class="event"><div><span class="badge pack">Pack</span><strong>Enhance Gear</strong></div><div class="date">Starts soon</div></div>
+<div class="event"><div><span class="badge event">Event</span><strong>Hero Ascension Fund</strong></div><div class="date">Starts soon</div></div>
+<div class="event"><div><span class="badge event">Event</span><strong>Hero Rally</strong></div><div class="date">Starts soon</div></div>
 
     </div>
   </div>
@@ -206,12 +225,12 @@
   <div class="more-weeks" id="moreWeeks">
     <div class="week">
       <h2>Week After Next <span>· 14 Dec – 20 Dec</span></h2>
-      <div class="event"><div><strong>Wavebound Voyage</strong></div><div class="date">Estimated</div></div>
-      <div class="event"><div><strong>Champagne Fair</strong></div><div class="date">21 Dec</div></div>
+      <div class="event"><div><span class="badge event">Event</span><strong>Wavebound Voyage</strong></div><div class="date">Estimated</div></div>
+      <div class="event"><div><span class="badge event">Event</span><strong>Champagne Fair</strong></div><div class="date">21 Dec</div></div>
     </div>
     <div class="week">
       <h2>Following Week <span>· 21 Dec – 27 Dec</span></h2>
-      <div class="event"><div><strong>More events</strong></div><div class="date">Check in-game</div></div>
+      <div class="event"><div><span class="badge event">Event</span><strong>More events</strong></div><div class="date">Check in-game</div></div>
     </div>
   </div>
 
@@ -240,7 +259,7 @@
   </div>
 
   <div class="update-note">
-    Data last updated: 06 December 2026, 21:52 UTC (all times UTC)
+    Data last updated: 06 December 2026, 22:15 UTC (all times UTC)
   </div>
 </div>
 
