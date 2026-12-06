@@ -195,7 +195,7 @@
 
   <div class="weeks">
     <div class="week">
-      <h2>This Week <span>· 30 Nov – 06 Dec</span></h2>
+      <h2>Current Week <span>· 30 Nov – 06 Dec</span></h2>
       <div class="event"><div><span class="badge event">Event</span><strong>Hero Rally</strong></div><div class="date">Active</div></div>
 <div class="event"><div><span class="badge pack">Pack</span><strong>Treasure Cove</strong></div><div class="date">Active</div></div>
 <div class="event"><div><span class="badge event">Event</span><strong>Kingdom of Power</strong></div><div class="date">Active</div></div>
@@ -207,7 +207,7 @@
 
     </div>
     <div class="week">
-      <h2>Next Week <span>· 07 Dec – 13 Dec</span></h2>
+      <h2>Upcoming Week <span>· 07 Dec – 13 Dec</span></h2>
       <div class="event"><div><span class="badge event">Event</span><strong>Alliance Brawl</strong></div><div class="date">Starts soon</div></div>
 <div class="event"><div><span class="badge event">Event</span><strong>Alliance Championship</strong></div><div class="date">Starts soon</div></div>
 <div class="event"><div><span class="badge event">Event</span><strong>Armament Competition</strong></div><div class="date">Starts soon</div></div>
@@ -220,16 +220,16 @@
     </div>
   </div>
 
-  <button class="toggle-btn" onclick="toggleMore()">Show next 2 weeks</button>
+  <button class="toggle-btn" onclick="toggleMore()">Show further weeks</button>
 
   <div class="more-weeks" id="moreWeeks">
     <div class="week">
-      <h2>Week After Next <span>· 14 Dec – 20 Dec</span></h2>
+      <h2>In 2 Weeks <span>· 14 Dec – 20 Dec</span></h2>
       <div class="event"><div><span class="badge event">Event</span><strong>Wavebound Voyage</strong></div><div class="date">Estimated</div></div>
       <div class="event"><div><span class="badge event">Event</span><strong>Champagne Fair</strong></div><div class="date">21 Dec</div></div>
     </div>
     <div class="week">
-      <h2>Following Week <span>· 21 Dec – 27 Dec</span></h2>
+      <h2>In 3 Weeks <span>· 21 Dec – 27 Dec</span></h2>
       <div class="event"><div><span class="badge event">Event</span><strong>More events</strong></div><div class="date">Check in-game</div></div>
     </div>
   </div>
@@ -259,7 +259,7 @@
   </div>
 
   <div class="update-note">
-    Data last updated: 06 December 2026, 22:15 UTC (all times UTC)
+    Data last updated: 06 December 2026, 22:20 UTC (all times UTC)
   </div>
 </div>
 
@@ -269,9 +269,9 @@ function toggleMore() {
   const btn = document.querySelector('.toggle-btn');
   el.classList.toggle('show');
   if (el.classList.contains('show')) {
-    btn.textContent = 'Hide next 2 weeks';
+    btn.textContent = 'Hide further weeks';
   } else {
-    btn.textContent = 'Show next 2 weeks';
+    btn.textContent = 'Show further weeks';
   }
 }
 </script>
