@@ -29,6 +29,14 @@ PACK_NAMES = {
     "Custom Selection", "Treasure Cove Pack"
 }
 
+UNLOCKS = [
+    {"name": "Generation 7 Heroes & Pets", "date": datetime(2026, 12, 7, tzinfo=timezone.utc).date()},
+    {"name": "Advanced Truegold Research", "date": datetime(2027, 1, 18, tzinfo=timezone.utc).date()},
+    {"name": "Generation 8 Heroes", "date": datetime(2027, 3, 1, tzinfo=timezone.utc).date()},
+    {"name": "Generation 9 + Governor Gear Infusion", "date": datetime(2027, 5, 24, tzinfo=timezone.utc).date()},
+    {"name": "Truegold 9 & 10", "date": datetime(2027, 7, 5, tzinfo=timezone.utc).date()},
+]
+
 def get_type(name):
     for e in EVENT_NAMES:
         if e.lower() in name.lower():
@@ -83,6 +91,13 @@ def extract_timing(context):
     if starts:
         return f"Starts in {starts.group(1).strip()}"
     return "Active"
+
+def get_current_unlock(today):
+    for unlock in UNLOCKS:
+        if unlock["date"] >= today:
+            days = (unlock["date"] - today).days
+            return unlock, days
+    return UNLOCKS[-1], 0
 
 def scrape_events(driver):
     driver.get("https://kingshot.net/calendar?kingdom=983")
@@ -158,19 +173,24 @@ def main():
             ("Flamedragon Tyrant", "Phase active", "event", "running", "blue"),
         ]
 
-    next_unlock_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
-    days_to_gen7 = (next_unlock_date - today).days
+    next_unlock, days_left = get_current_unlock(today)
+    if days_left <= 0:
+        unlock_text = "Available"
+        unlock_small = next_unlock["name"]
+    elif days_left == 1:
+        unlock_text = "Tomorrow"
+        unlock_small = next_unlock["name"]
+    else:
+        unlock_text = f"In {days_left} days"
+        unlock_small = next_unlock["name"]
 
-    if days_to_gen7 <= 0:
+    gen7_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
+    if today >= gen7_date:
         current_gen = "7"
         next_gen_text = "Live"
-        next_unlock_text = "Available"
-        next_unlock_small = "Gen 7 is live"
     else:
         current_gen = "6"
         next_gen_text = "Next: Gen 7"
-        next_unlock_text = f"In {days_to_gen7} days" if days_to_gen7 > 1 else "Tomorrow"
-        next_unlock_small = "Gen 7 Heroes & Pets"
 
     def render_events(events):
         html = ""
@@ -183,6 +203,21 @@ def main():
                 <div class="timing {color}">{timing}</div>
                 <div class="progress"><div class="bar {color}"></div></div>
               </div>
+            </div>\n'''
+        return html
+
+    def render_unlocks(today):
+        html = ""
+        for unlock in UNLOCKS:
+            days = (unlock["date"] - today).days
+            if days < 0:
+                continue
+            date_str = unlock["date"].strftime("%d %b %Y")
+            highlight = " highlight" if unlock == next_unlock else ""
+            days_label = "Available" if days <= 0 else (f"{days}d" if days < 30 else date_str)
+            html += f'''<div class="tl-item{highlight}">
+              <div><strong>{unlock["name"]}</strong></div>
+              <div class="date">{days_label}</div>
             </div>\n'''
         return html
 
@@ -315,30 +350,6 @@ def main():
     background: #3f2e1e;
     color: #fbbf24;
   }}
-  .legend {{
-    display: flex;
-    gap: 1.2rem;
-    flex-wrap: wrap;
-    font-size: 0.75rem;
-    color: var(--muted);
-    margin-bottom: 1.5rem;
-    justify-content: center;
-  }}
-  .legend span {{
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }}
-  .dot {{
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-  }}
-  .dot.red {{ background: #ef4444; }}
-  .dot.orange {{ background: #f97316; }}
-  .dot.blue {{ background: #3b82f6; }}
-  .dot.green {{ background: #22c55e; }}
-  .dot.teal {{ background: #14b8a6; }}
   .timeline {{ margin-top: 1rem; }}
   .timeline h2 {{
     font-size: 0.8rem;
@@ -382,9 +393,9 @@ def main():
       <div class="small">War Academy open</div>
     </div>
     <div class="stat">
-      <label>Next Big Unlock</label>
-      <div class="big">{next_unlock_text}</div>
-      <div class="small">{next_unlock_small}</div>
+      <label>Next Unlock</label>
+      <div class="big">{unlock_text}</div>
+      <div class="small">{unlock_small}</div>
     </div>
     <div class="stat">
       <label>Unlocks</label>
@@ -393,41 +404,14 @@ def main():
     </div>
   </div>
 
-  <div class="legend">
-    <span><div class="dot red"></div> Ending soon (<24h)</span>
-    <span><div class="dot orange"></div> Ending (1\u20132d)</span>
-    <span><div class="dot blue"></div> Running</span>
-    <span><div class="dot green"></div> Starting soon (<24h)</span>
-    <span><div class="dot teal"></div> Upcoming</span>
-  </div>
-
   <div class="events-list">
     <h2>Events & Packs</h2>
     {render_events(events)}
   </div>
 
   <div class="timeline">
-    <h2>Key Upcoming Unlocks</h2>
-    <div class="tl-item highlight">
-      <div><strong>Generation 7 Heroes & Pets</strong></div>
-      <div class="date">7 Dec 2026</div>
-    </div>
-    <div class="tl-item">
-      <div>Advanced Truegold Research</div>
-      <div class="date">18 Jan 2027</div>
-    </div>
-    <div class="tl-item">
-      <div>Generation 8 Heroes</div>
-      <div class="date">1 Mar 2027</div>
-    </div>
-    <div class="tl-item">
-      <div>Generation 9 + Governor Gear Infusion</div>
-      <div class="date">24 May 2027</div>
-    </div>
-    <div class="tl-item">
-      <div>Truegold 9 & 10</div>
-      <div class="date">5 Jul 2027</div>
-    </div>
+    <h2>Upcoming Unlocks</h2>
+    {render_unlocks(today)}
   </div>
 
   <div class="update-note">
