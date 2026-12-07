@@ -66,7 +66,7 @@ def bar_width(hours):
     if hours >= 9999:
         return 50
     max_h = 14 * 24
-    pct = min(95, max(15, int((hours / max_h) * 90)))
+    pct = min(95, max(18, int((hours / max_h) * 85)))
     return pct
 
 def classify(timing):
@@ -161,19 +161,22 @@ def main():
     finally:
         driver.quit()
 
-    has_flame = any("flamedragon" in e[0].lower() for e in all_events)
-    if not has_flame:
-        all_events.append(("Flamedragon Tyrant", "Starts in 12d", "event", "coming", "green", 0))
+    flame_date = datetime(2026, 12, 20, tzinfo=timezone.utc).date()
+    flame_days = (flame_date - today).days
+    flame_timing = f"Starts in {flame_days}d" if flame_days > 0 else "Battle day"
+
+    all_events = [e for e in all_events if "flamedragon" not in e[0].lower()]
+    all_events.append(("Flamedragon Tyrant", flame_timing, "event", "coming", "green", 0))
 
     if len(all_events) < 5:
         all_events = [
-            ("Kingdom of Power", "Ends in 14h", "event", "ending", "red", 25),
-            ("Armament Competition", "Ends in 1d 14h", "event", "running", "blue", 40),
-            ("Finder's Fortune", "Ends in 1d 14h", "event", "running", "blue", 40),
-            ("Hall of Heroes", "Ends in 1d 14h", "pack", "running", "blue", 40),
-            ("Call of the Sovereign", "Starts in 14h", "event", "coming", "green", 0),
-            ("Sanctuary Battle", "Starts in 14h", "event", "coming", "green", 0),
-            ("Flamedragon Tyrant", "Starts in 12d", "event", "coming", "green", 0),
+            ("Kingdom of Power", "Ends in 6h", "event", "ending", "red", 22),
+            ("Armament Competition", "Ends in 1d 6h", "event", "running", "blue", 38),
+            ("Finder's Fortune", "Ends in 1d 6h", "event", "running", "blue", 38),
+            ("Hall of Heroes", "Ends in 1d 6h", "pack", "running", "blue", 38),
+            ("Call of the Sovereign", "Starts in 6h", "event", "coming", "green", 0),
+            ("Sanctuary Battle", "Starts in 6h", "event", "coming", "green", 0),
+            ("Flamedragon Tyrant", flame_timing, "event", "coming", "green", 0),
         ]
 
     current = [e for e in all_events if e[3] in ("running", "ending")]
@@ -257,31 +260,31 @@ def main():
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-bottom: 1.8rem;
+    margin-bottom: 2rem;
     flex-wrap: wrap;
     gap: 1rem;
   }}
   header h1 {{
-    font-size: clamp(2.2rem, 5.5vw, 3.8rem);
+    font-size: clamp(2.8rem, 7vw, 4.6rem);
     font-weight: 500;
-    letter-spacing: -1.2px;
-    line-height: 0.95;
+    letter-spacing: -1.8px;
+    line-height: 0.92;
   }}
-  header .meta {{ color: var(--muted); font-size: 0.9rem; font-weight: 400; }}
+  header .meta {{ color: var(--muted); font-size: 1rem; font-weight: 400; }}
   .timeline-bar {{
     display: flex;
-    gap: 0.5rem;
+    gap: 0.6rem;
     overflow-x: auto;
     padding-bottom: 0.6rem;
-    margin-bottom: 1.8rem;
+    margin-bottom: 2rem;
     scrollbar-width: thin;
   }}
   .tl-card {{
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 0.65rem 0.85rem;
-    min-width: 130px;
+    padding: 0.75rem 0.9rem;
+    min-width: 145px;
     flex-shrink: 0;
     text-align: center;
   }}
@@ -290,13 +293,13 @@ def main():
     background: #111;
   }}
   .tl-label {{
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     color: var(--gold);
     font-weight: 500;
-    margin-bottom: 0.15rem;
+    margin-bottom: 0.2rem;
   }}
   .tl-name {{
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     color: var(--text);
     font-weight: 400;
   }}
@@ -304,30 +307,30 @@ def main():
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.3rem 1.2rem;
+    padding: 1.4rem 1.3rem;
     margin-bottom: 1rem;
   }}
   .events-list h2 {{
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 1.8px;
     color: var(--muted);
-    margin-bottom: 0.9rem;
+    margin-bottom: 1rem;
     font-weight: 500;
   }}
   .event {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.7rem 0;
+    padding: 0.75rem 0;
     border-bottom: 1px solid #1a1a1a;
-    font-size: 0.95rem;
+    font-size: 0.97rem;
   }}
   .event:last-child {{ border-bottom: none; }}
-  .event-left {{ display: flex; align-items: center; gap: 0.45rem; }}
-  .event-right {{ text-align: right; min-width: 145px; }}
+  .event-left {{ display: flex; align-items: center; gap: 0.5rem; }}
+  .event-right {{ text-align: right; min-width: 150px; }}
   .timing {{
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     margin-bottom: 3px;
     font-weight: 500;
   }}
@@ -349,10 +352,10 @@ def main():
   .bar.blue {{ background: #3b82f6; }}
   .badge {{
     display: inline-block;
-    font-size: 0.6rem;
+    font-size: 0.62rem;
     font-weight: 600;
     letter-spacing: 0.4px;
-    padding: 0.12rem 0.38rem;
+    padding: 0.14rem 0.4rem;
     border-radius: 3px;
     text-transform: uppercase;
   }}
@@ -369,20 +372,20 @@ def main():
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.3rem 1.2rem;
+    padding: 1.4rem 1.3rem;
     margin-bottom: 2rem;
   }}
   .more-events.show {{ display: block; }}
   .toggle-btn {{
     display: {'block' if has_future else 'none'};
-    margin: 0.4rem auto 1.8rem;
+    margin: 0.5rem auto 2rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--muted);
-    padding: 0.55rem 1.3rem;
+    padding: 0.6rem 1.4rem;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     letter-spacing: 0.4px;
     font-family: inherit;
   }}
@@ -391,7 +394,7 @@ def main():
     margin-top: 2rem;
     text-align: center;
     color: var(--muted);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
   }}
 </style>
 </head>
@@ -412,7 +415,7 @@ def main():
   <button class="toggle-btn" onclick="toggleMore()">Show upcoming events</button>
 
   <div class="more-events" id="moreEvents">
-    <h2 style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1.8px; color:#888; margin-bottom:0.9rem; font-weight:500;">Upcoming</h2>
+    <h2 style="font-size:0.78rem; text-transform:uppercase; letter-spacing:1.8px; color:#888; margin-bottom:1rem; font-weight:500;">Upcoming</h2>
     {render_events(future, show_bar=False)}
   </div>
 
