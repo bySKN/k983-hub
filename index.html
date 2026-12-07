@@ -12,9 +12,6 @@
     --text: #ffffff;
     --muted: #888888;
     --gold: #c9a227;
-    --running: #3b82f6;
-    --ending: #ef4444;
-    --upcoming: #22c55e;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -25,7 +22,7 @@
     padding: 1.5rem 1rem 3rem;
     font-weight: 300;
   }
-  .wrap { max-width: 1100px; margin: 0 auto; }
+  .wrap { max-width: 820px; margin: 0 auto; }
   header {
     display: flex;
     justify-content: space-between;
@@ -61,45 +58,42 @@
   }
   .stat .big { font-size: 1.6rem; font-weight: 400; margin: 0.3rem 0 0.2rem; }
   .stat .small { font-size: 0.8rem; color: var(--muted); }
-  .weeks {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    margin-bottom: 1rem;
-  }
-  @media (max-width: 800px) {
-    .weeks { grid-template-columns: 1fr; }
-  }
-  .week {
+  .list {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.4rem 1.3rem;
+    padding: 1.2rem 1.4rem 0.5rem;
+    margin-bottom: 1.5rem;
   }
-  .week h2 {
-    font-size: 0.8rem;
+  .list h2 {
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--muted);
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
   }
-  .week h2 span { color: var(--gold); }
-  .event {
+  .item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 0;
+    padding: 0.8rem 0;
     border-bottom: 1px solid #1a1a1a;
     font-size: 0.95rem;
   }
-  .event:last-child { border-bottom: none; }
-  .event-left { display: flex; align-items: center; gap: 0.4rem; }
-  .event-right { text-align: right; min-width: 140px; }
+  .item:last-child { border-bottom: none; }
+  .item-left { display: flex; align-items: center; gap: 0.5rem; }
+  .item-right { text-align: right; min-width: 150px; }
   .timing {
-    font-size: 0.82rem;
-    color: var(--muted);
+    font-size: 0.8rem;
     margin-bottom: 4px;
+    font-weight: 500;
   }
+  .timing.red { color: #f87171; }
+  .timing.yellow { color: #fbbf24; }
+  .timing.blue { color: #60a5fa; }
+  .timing.green { color: #4ade80; }
+  .timing.teal { color: #2dd4bf; }
+  .timing.gray { color: #9ca3af; }
   .progress {
     height: 3px;
     background: #222;
@@ -108,17 +102,17 @@
   }
   .bar {
     height: 100%;
-    width: 60%;
     border-radius: 2px;
   }
-  .bar.running { background: var(--running); width: 70%; }
-  .bar.ending { background: var(--ending); width: 85%; }
-  .bar.upcoming { background: var(--upcoming); width: 25%; }
-  .event.ending .timing { color: #f87171; }
-  .event.upcoming .timing { color: #4ade80; }
+  .bar.red { background: #ef4444; width: 90%; }
+  .bar.yellow { background: #f59e0b; width: 65%; }
+  .bar.blue { background: #3b82f6; width: 50%; }
+  .bar.green { background: #22c55e; width: 20%; }
+  .bar.teal { background: #14b8a6; width: 35%; }
+  .bar.gray { background: #6b7280; width: 15%; }
   .badge {
     display: inline-block;
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     font-weight: 600;
     letter-spacing: 0.5px;
     padding: 0.15rem 0.4rem;
@@ -133,32 +127,25 @@
     background: #3f2e1e;
     color: #fbbf24;
   }
-  .more-weeks {
-    display: none;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-  }
-  .more-weeks.show { display: grid; }
-  @media (max-width: 800px) {
-    .more-weeks { grid-template-columns: 1fr; }
-  }
-  .toggle-btn {
-    display: block;
-    margin: 0.5rem auto 2rem;
-    background: transparent;
-    border: 1px solid var(--border);
+  .legend {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
     color: var(--muted);
-    padding: 0.6rem 1.4rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    letter-spacing: 0.5px;
+    margin-bottom: 1.5rem;
+    justify-content: center;
   }
-  .toggle-btn:hover { color: var(--text); border-color: #444; }
+  .legend span { display: flex; align-items: center; gap: 0.35rem; }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
   .timeline { margin-top: 1rem; }
   .timeline h2 {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--muted);
@@ -210,174 +197,130 @@
     </div>
   </div>
 
-  <div class="weeks">
-    <div class="week">
-      <h2>Current Week <span>· 07 Dec – 13 Dec</span></h2>
-      <div class="event running">
-              <div class="event-left"><span class="badge event">Event</span><strong>Hero Rally</strong></div>
-              <div class="event-right">
-                <div class="timing">Ends in 13d 14h H</div>
-                <div class="progress"><div class="bar running"></div></div>
-              </div>
-            </div>
-<div class="event running">
-              <div class="event-left"><span class="badge event">Event</span><strong>Hero Ascension Fund</strong></div>
-              <div class="event-right">
-                <div class="timing">Ends in 27d 14h H</div>
-                <div class="progress"><div class="bar running"></div></div>
-              </div>
-            </div>
-<div class="event running">
-              <div class="event-left"><span class="badge event">Event</span><strong>Swordland Summit League</strong></div>
-              <div class="event-right">
-                <div class="timing">Ends in 7d 14h</div>
-                <div class="progress"><div class="bar running"></div></div>
-              </div>
-            </div>
-<div class="event running">
-              <div class="event-left"><span class="badge event">Event</span><strong>Kingdom of Power</strong></div>
-              <div class="event-right">
-                <div class="timing">Ends in 14h 9m</div>
-                <div class="progress"><div class="bar running"></div></div>
-              </div>
-            </div>
-<div class="event running">
-              <div class="event-left"><span class="badge event">Event</span><strong>Finder's Fortune</strong></div>
-              <div class="event-right">
-                <div class="timing">Ends in 1d 14h</div>
-                <div class="progress"><div class="bar running"></div></div>
-              </div>
-            </div>
-<div class="event running">
-              <div class="event-left"><span class="badge event">Event</span><strong>Armament Competition</strong></div>
-              <div class="event-right">
-                <div class="timing">Ends in 1d 14h</div>
-                <div class="progress"><div class="bar running"></div></div>
-              </div>
-            </div>
-<div class="event running">
-              <div class="event-left"><span class="badge event">Event</span><strong>Merchant Empire</strong></div>
-              <div class="event-right">
-                <div class="timing">Ends in 5d 18h M</div>
-                <div class="progress"><div class="bar running"></div></div>
-              </div>
-            </div>
-<div class="event running">
-              <div class="event-left"><span class="badge event">Event</span><strong>Alliance Brawl</strong></div>
-              <div class="event-right">
-                <div class="timing">Ends in 6d 2h</div>
-                <div class="progress"><div class="bar running"></div></div>
-              </div>
-            </div>
-<div class="event running">
-              <div class="event-left"><span class="badge event">Event</span><strong>Alliance Championship</strong></div>
-              <div class="event-right">
-                <div class="timing">Ends in 6d 14h</div>
-                <div class="progress"><div class="bar running"></div></div>
-              </div>
-            </div>
-<div class="event running">
-              <div class="event-left"><span class="badge event">Event</span><strong>Swordland Showdown</strong></div>
-              <div class="event-right">
-                <div class="timing">Ends in 6d 14h</div>
-                <div class="progress"><div class="bar running"></div></div>
-              </div>
-            </div>
-
-    </div>
-    <div class="week">
-      <h2>Upcoming Week <span>· 14 Dec – 20 Dec</span></h2>
-      <div class="event upcoming">
-              <div class="event-left"><span class="badge event">Event</span><strong>Mystic Divination</strong></div>
-              <div class="event-right">
-                <div class="timing">Starts in 3d 14h M</div>
-                <div class="progress"><div class="bar upcoming"></div></div>
-              </div>
-            </div>
-<div class="event upcoming">
-              <div class="event-left"><span class="badge event">Event</span><strong>Call of the Sovereign</strong></div>
-              <div class="event-right">
-                <div class="timing">Starts in 14h 9m</div>
-                <div class="progress"><div class="bar upcoming"></div></div>
-              </div>
-            </div>
-<div class="event upcoming">
-              <div class="event-left"><span class="badge event">Event</span><strong>Sanctuary Battle</strong></div>
-              <div class="event-right">
-                <div class="timing">Starts in 14h 9m</div>
-                <div class="progress"><div class="bar upcoming"></div></div>
-              </div>
-            </div>
-<div class="event upcoming">
-              <div class="event-left"><span class="badge event">Event</span><strong>Officer Project</strong></div>
-              <div class="event-right">
-                <div class="timing">Starts in 1d 14h</div>
-                <div class="progress"><div class="bar upcoming"></div></div>
-              </div>
-            </div>
-<div class="event upcoming">
-              <div class="event-left"><span class="badge event">Event</span><strong>Armament Competition</strong></div>
-              <div class="event-right">
-                <div class="timing">Starts in 3d 14h</div>
-                <div class="progress"><div class="bar upcoming"></div></div>
-              </div>
-            </div>
-<div class="event upcoming">
-              <div class="event-left"><span class="badge pack">Pack</span><strong>Master's Collection</strong></div>
-              <div class="event-right">
-                <div class="timing">Starts in 1d 14h M</div>
-                <div class="progress"><div class="bar upcoming"></div></div>
-              </div>
-            </div>
-<div class="event upcoming">
-              <div class="event-left"><span class="badge pack">Pack</span><strong>Conqueror Pack</strong></div>
-              <div class="event-right">
-                <div class="timing">Starts in 2d 14h</div>
-                <div class="progress"><div class="bar upcoming"></div></div>
-              </div>
-            </div>
-<div class="event upcoming">
-              <div class="event-left"><span class="badge pack">Pack</span><strong>Hall of Heroes</strong></div>
-              <div class="event-right">
-                <div class="timing">Starts in 5d 14h H</div>
-                <div class="progress"><div class="bar upcoming"></div></div>
-              </div>
-            </div>
-<div class="event upcoming">
-              <div class="event-left"><span class="badge event">Event</span><strong>Alliance Championship</strong></div>
-              <div class="event-right">
-                <div class="timing">Starts in 6d 14h</div>
-                <div class="progress"><div class="bar upcoming"></div></div>
-              </div>
-            </div>
-<div class="event upcoming">
-              <div class="event-left"><span class="badge event">Event</span><strong>Wavebound Voyage</strong></div>
-              <div class="event-right">
-                <div class="timing">Starts in 7d 14h M</div>
-                <div class="progress"><div class="bar upcoming"></div></div>
-              </div>
-            </div>
-
-    </div>
+  <div class="legend">
+    <span><span class="dot" style="background:#ef4444"></span> Ends < 24h</span>
+    <span><span class="dot" style="background:#f59e0b"></span> Ends 1–3d</span>
+    <span><span class="dot" style="background:#3b82f6"></span> Running</span>
+    <span><span class="dot" style="background:#22c55e"></span> Starts < 24h</span>
+    <span><span class="dot" style="background:#14b8a6"></span> Starts 1–3d</span>
+    <span><span class="dot" style="background:#6b7280"></span> Later</span>
   </div>
 
-  <button class="toggle-btn" onclick="toggleMore()">Show further weeks</button>
+  <div class="list">
+    <h2>Events & Packs</h2>
+    <div class="item running">
+              <div class="item-left"><span class="badge event">Event</span><strong>Hero Rally</strong></div>
+              <div class="item-right">
+                <div class="timing blue">Ends in 13d 7h H</div>
+                <div class="progress"><div class="bar blue"></div></div>
+              </div>
+            </div>
+<div class="item running">
+              <div class="item-left"><span class="badge event">Event</span><strong>Hero Ascension Fund</strong></div>
+              <div class="item-right">
+                <div class="timing blue">Ends in 27d 7h H</div>
+                <div class="progress"><div class="bar blue"></div></div>
+              </div>
+            </div>
+<div class="item upcoming">
+              <div class="item-left"><span class="badge event">Event</span><strong>Mystic Divination</strong></div>
+              <div class="item-right">
+                <div class="timing gray">Starts in 3d 7h M</div>
+                <div class="progress"><div class="bar gray"></div></div>
+              </div>
+            </div>
+<div class="item running">
+              <div class="item-left"><span class="badge event">Event</span><strong>Swordland Summit League</strong></div>
+              <div class="item-right">
+                <div class="timing blue">Ends in 7d 7h</div>
+                <div class="progress"><div class="bar blue"></div></div>
+              </div>
+            </div>
+<div class="item ending-soon">
+              <div class="item-left"><span class="badge event">Event</span><strong>Kingdom of Power</strong></div>
+              <div class="item-right">
+                <div class="timing red">Ends in 7h 55m</div>
+                <div class="progress"><div class="bar red"></div></div>
+              </div>
+            </div>
+<div class="item ending">
+              <div class="item-left"><span class="badge event">Event</span><strong>Finder's Fortune</strong></div>
+              <div class="item-right">
+                <div class="timing yellow">Ends in 1d 7h</div>
+                <div class="progress"><div class="bar yellow"></div></div>
+              </div>
+            </div>
+<div class="item ending">
+              <div class="item-left"><span class="badge event">Event</span><strong>Armament Competition</strong></div>
+              <div class="item-right">
+                <div class="timing yellow">Ends in 1d 7h</div>
+                <div class="progress"><div class="bar yellow"></div></div>
+              </div>
+            </div>
+<div class="item running">
+              <div class="item-left"><span class="badge event">Event</span><strong>Merchant Empire</strong></div>
+              <div class="item-right">
+                <div class="timing blue">Ends in 5d 11h M</div>
+                <div class="progress"><div class="bar blue"></div></div>
+              </div>
+            </div>
+<div class="item running">
+              <div class="item-left"><span class="badge event">Event</span><strong>Alliance Brawl</strong></div>
+              <div class="item-right">
+                <div class="timing blue">Ends in 5d 19h</div>
+                <div class="progress"><div class="bar blue"></div></div>
+              </div>
+            </div>
+<div class="item running">
+              <div class="item-left"><span class="badge event">Event</span><strong>Alliance Championship</strong></div>
+              <div class="item-right">
+                <div class="timing blue">Ends in 6d 7h</div>
+                <div class="progress"><div class="bar blue"></div></div>
+              </div>
+            </div>
+<div class="item running">
+              <div class="item-left"><span class="badge event">Event</span><strong>Swordland Showdown</strong></div>
+              <div class="item-right">
+                <div class="timing blue">Ends in 6d 7h</div>
+                <div class="progress"><div class="bar blue"></div></div>
+              </div>
+            </div>
+<div class="item starting-soon">
+              <div class="item-left"><span class="badge event">Event</span><strong>Call of the Sovereign</strong></div>
+              <div class="item-right">
+                <div class="timing green">Starts in 7h 55m</div>
+                <div class="progress"><div class="bar green"></div></div>
+              </div>
+            </div>
+<div class="item starting-soon">
+              <div class="item-left"><span class="badge event">Event</span><strong>Sanctuary Battle</strong></div>
+              <div class="item-right">
+                <div class="timing green">Starts in 7h 55m</div>
+                <div class="progress"><div class="bar green"></div></div>
+              </div>
+            </div>
+<div class="item starting">
+              <div class="item-left"><span class="badge event">Event</span><strong>Officer Project</strong></div>
+              <div class="item-right">
+                <div class="timing teal">Starts in 1d 7h</div>
+                <div class="progress"><div class="bar teal"></div></div>
+              </div>
+            </div>
+<div class="item ending">
+              <div class="item-left"><span class="badge pack">Pack</span><strong>Hall of Heroes</strong></div>
+              <div class="item-right">
+                <div class="timing yellow">Ends in 1d 7h H</div>
+                <div class="progress"><div class="bar yellow"></div></div>
+              </div>
+            </div>
+<div class="item ending">
+              <div class="item-left"><span class="badge pack">Pack</span><strong>Custom Selection</strong></div>
+              <div class="item-right">
+                <div class="timing yellow">Ends in 2d 7h</div>
+                <div class="progress"><div class="bar yellow"></div></div>
+              </div>
+            </div>
 
-  <div class="more-weeks" id="moreWeeks">
-    <div class="week">
-      <h2>In 2 Weeks <span>· 21 Dec – 27 Dec</span></h2>
-      <div class="event upcoming">
-        <div class="event-left"><span class="badge event">Event</span><strong>Wavebound Voyage</strong></div>
-        <div class="event-right"><div class="timing">Estimated</div><div class="progress"><div class="bar upcoming"></div></div></div>
-      </div>
-    </div>
-    <div class="week">
-      <h2>In 3 Weeks <span>· 28 Dec – 03 Jan</span></h2>
-      <div class="event upcoming">
-        <div class="event-left"><span class="badge event">Event</span><strong>More events</strong></div>
-        <div class="event-right"><div class="timing">Check in-game</div><div class="progress"><div class="bar upcoming"></div></div></div>
-      </div>
-    </div>
   </div>
 
   <div class="timeline">
@@ -405,21 +348,8 @@
   </div>
 
   <div class="update-note">
-    Data last updated: 07 December 2026, 09:50 UTC (all times UTC)
+    Data last updated: 07 December 2026, 16:04 UTC (all times UTC)
   </div>
 </div>
-
-<script>
-function toggleMore() {
-  const el = document.getElementById('moreWeeks');
-  const btn = document.querySelector('.toggle-btn');
-  el.classList.toggle('show');
-  if (el.classList.contains('show')) {
-    btn.textContent = 'Hide further weeks';
-  } else {
-    btn.textContent = 'Show further weeks';
-  }
-}
-</script>
 </body>
 </html>
