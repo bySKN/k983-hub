@@ -3,6 +3,7 @@ from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from datetime import datetime, timezone, timedelta
 import time
+import re
 
 def get_week_range(start_date):
     end_date = start_date + timedelta(days=6)
@@ -22,7 +23,8 @@ EVENT_NAMES = {
     "Hero Rally", "Kingdom of Power", "Alliance Championship", "Finder's Fortune",
     "Alliance Brawl", "Merchant Empire", "Swordland Showdown", "Armament Competition",
     "Sanctuary Battle", "Call of the Sovereign", "Mystic Divination", "Wavebound Voyage",
-    "Champagne Fair", "Officer Project", "Hero Ascension Fund"
+    "Champagne Fair", "Officer Project", "Hero Ascension Fund", "Flamedragon Tyrant",
+    "Flamedragon", "Swordland Summit League", "Viking Vengeance"
 }
 
 PACK_NAMES = {
@@ -39,6 +41,15 @@ def get_type(name):
         if p.lower() in name.lower():
             return "pack"
     return "event"
+
+def extract_end_info(context):
+    m = re.search(r"Ends in ([0-9dhm ]+)", context, re.I)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r"Ends ([A-Za-z]+, [A-Za-z]+ \d+, \d+:\d+)", context)
+    if m:
+        return m.group(1).replace(",", "")
+    return "Active"
 
 def scrape_events(driver):
     driver.get("https://kingshot.net/calendar?kingdom=983")
@@ -57,11 +68,11 @@ def scrape_events(driver):
             if not line:
                 continue
             for name in known:
-                if name.lower() in line.lower() and len(line) < 80:
-                    context = " ".join(lines[max(0, i-1):i+4])
+                if name.lower() in line.lower() and len(line) < 100:
+                    context = " ".join(lines[max(0, i-1):i+5])
                     typ = get_type(name)
                     if "Ends in" in context or "Endet" in context:
-                        status = "Active"
+                        status = extract_end_info(context)
                         item = (name, status, typ)
                         if item not in running:
                             running.append(item)
@@ -82,8 +93,8 @@ def scrape_events(driver):
                     out.append(item)
             return out
 
-        running = unique(running)[:8]
-        upcoming = unique(upcoming)[:8]
+        running = unique(running)[:10]
+        upcoming = unique(upcoming)[:10]
 
     except Exception as e:
         print("Scraping error:", e)
@@ -115,11 +126,11 @@ def main():
     if len(running) < 3:
         running = [
             ("Hero Rally \u00b7 Gen 6", "Active", "event"),
-            ("Kingdom of Power", "Active", "event"),
-            ("Alliance Championship", "Active", "event"),
+            ("Kingdom of Power", "Ends in 1d", "event"),
+            ("Alliance Championship", "Ends soon", "event"),
             ("Finder's Fortune", "Active", "event"),
+            ("Flamedragon Tyrant", "Phase active", "event"),
             ("Custom Pet Chest", "Active", "pack"),
-            ("Enhance Gear", "Active", "pack"),
         ]
     if len(upcoming) < 3:
         upcoming = [
