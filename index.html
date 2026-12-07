@@ -63,7 +63,7 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 1.4rem 1.3rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
   }
   .events-list h2 {
     font-size: 0.8rem;
@@ -127,6 +127,28 @@
     background: #3f2e1e;
     color: #fbbf24;
   }
+  .more-events {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.4rem 1.3rem;
+    margin-bottom: 2rem;
+  }
+  .more-events.show { display: block; }
+  .toggle-btn {
+    display: block;
+    margin: 0.5rem auto 2rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.6rem 1.4rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+  .toggle-btn:hover { color: var(--text); border-color: #444; }
   .timeline { margin-top: 1rem; }
   .timeline h2 {
     font-size: 0.8rem;
@@ -171,8 +193,8 @@
     </div>
     <div class="stat">
       <label>Next Unlock</label>
-      <div class="big">Available</div>
-      <div class="small">Generation 7 Heroes & Pets</div>
+      <div class="big">In 42 days</div>
+      <div class="small">Advanced Truegold Research</div>
     </div>
     <div class="stat">
       <label>Unlocks</label>
@@ -186,7 +208,7 @@
     <div class="event ending-soon">
               <div class="event-left"><span class="badge event">Event</span><strong>Kingdom of Power</strong></div>
               <div class="event-right">
-                <div class="timing red">Ends in 7h 24m</div>
+                <div class="timing red">Ends in 7h 17m</div>
                 <div class="progress"><div class="bar red"></div></div>
               </div>
             </div>
@@ -239,7 +261,14 @@
                 <div class="progress"><div class="bar blue"></div></div>
               </div>
             </div>
-<div class="event running">
+
+  </div>
+
+  <button class="toggle-btn" onclick="toggleMore()">Show more events</button>
+
+  <div class="more-events" id="moreEvents">
+    <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#888; margin-bottom:1rem;">Further Events</h2>
+    <div class="event running">
               <div class="event-left"><span class="badge event">Event</span><strong>Swordland Showdown</strong></div>
               <div class="event-right">
                 <div class="timing blue">Ends in 6d 7h</div>
@@ -267,16 +296,72 @@
                 <div class="progress"><div class="bar blue"></div></div>
               </div>
             </div>
+<div class="event running">
+              <div class="event-left"><span class="badge event">Event</span><strong>Hero Rally</strong></div>
+              <div class="event-right">
+                <div class="timing blue">Ends in 13d 7h H</div>
+                <div class="progress"><div class="bar blue"></div></div>
+              </div>
+            </div>
+<div class="event running">
+              <div class="event-left"><span class="badge event">Event</span><strong>Hero Ascension Fund</strong></div>
+              <div class="event-right">
+                <div class="timing blue">Ends in 27d 7h H</div>
+                <div class="progress"><div class="bar blue"></div></div>
+              </div>
+            </div>
+<div class="event starting-soon">
+              <div class="event-left"><span class="badge event">Event</span><strong>Call of the Sovereign</strong></div>
+              <div class="event-right">
+                <div class="timing green">Starts in 7h 17m</div>
+                <div class="progress"><div class="bar green"></div></div>
+              </div>
+            </div>
+<div class="event starting-soon">
+              <div class="event-left"><span class="badge event">Event</span><strong>Sanctuary Battle</strong></div>
+              <div class="event-right">
+                <div class="timing green">Starts in 7h 17m</div>
+                <div class="progress"><div class="bar green"></div></div>
+              </div>
+            </div>
+<div class="event upcoming">
+              <div class="event-left"><span class="badge event">Event</span><strong>Officer Project</strong></div>
+              <div class="event-right">
+                <div class="timing teal">Starts in 1d 7h</div>
+                <div class="progress"><div class="bar teal"></div></div>
+              </div>
+            </div>
+<div class="event upcoming">
+              <div class="event-left"><span class="badge pack">Pack</span><strong>Master's Collection</strong></div>
+              <div class="event-right">
+                <div class="timing teal">Starts in 1d 7h M</div>
+                <div class="progress"><div class="bar teal"></div></div>
+              </div>
+            </div>
+<div class="event upcoming">
+              <div class="event-left"><span class="badge pack">Pack</span><strong>Conqueror Pack</strong></div>
+              <div class="event-right">
+                <div class="timing teal">Starts in 2d 7h</div>
+                <div class="progress"><div class="bar teal"></div></div>
+              </div>
+            </div>
+<div class="event upcoming">
+              <div class="event-left"><span class="badge event">Event</span><strong>Mystic Divination</strong></div>
+              <div class="event-right">
+                <div class="timing teal">Starts in 3d 7h M</div>
+                <div class="progress"><div class="bar teal"></div></div>
+              </div>
+            </div>
 
   </div>
 
   <div class="timeline">
     <h2>Upcoming Unlocks</h2>
-    <div class="tl-item highlight">
+    <div class="tl-item">
               <div><strong>Generation 7 Heroes & Pets</strong></div>
               <div class="date">Available</div>
             </div>
-<div class="tl-item">
+<div class="tl-item highlight">
               <div><strong>Advanced Truegold Research</strong></div>
               <div class="date">18 Jan 2027</div>
             </div>
@@ -296,8 +381,21 @@
   </div>
 
   <div class="update-note">
-    Data last updated: 07 December 2026, 16:35 UTC (all times UTC)
+    Data last updated: 07 December 2026, 16:42 UTC (all times UTC)
   </div>
 </div>
+
+<script>
+function toggleMore() {
+  const el = document.getElementById('moreEvents');
+  const btn = document.querySelector('.toggle-btn');
+  el.classList.toggle('show');
+  if (el.classList.contains('show')) {
+    btn.textContent = 'Hide more events';
+  } else {
+    btn.textContent = 'Show more events';
+  }
+}
+</script>
 </body>
 </html>
