@@ -42,14 +42,24 @@ def get_type(name):
             return "pack"
     return "event"
 
-def extract_end_info(context):
-    m = re.search(r"Ends in ([0-9dhm ]+)", context, re.I)
-    if m:
-        return m.group(1).strip()
-    m = re.search(r"Ends ([A-Za-z]+, [A-Za-z]+ \d+, \d+:\d+)", context)
-    if m:
-        return m.group(1).replace(",", "")
+def extract_timing(context):
+    ends = re.search(r"Ends in ([0-9dhm ]+)", context, re.I)
+    starts = re.search(r"Starts in ([0-9dhm ]+)", context, re.I)
+    end_date = re.search(r"Ends ([A-Za-z]+, [A-Za-z]+ \d+)", context)
+    if ends:
+        return f"Ends in {ends.group(1).strip()}"
+    if starts:
+        return f"Starts in {starts.group(1).strip()}"
+    if end_date:
+        return end_date.group(1)
     return "Active"
+
+def get_status_class(status):
+    if "Ends in" in status and any(x in status for x in ["m", "h"]) and "d" not in status:
+        return "ending"
+    if "Starts in" in status:
+        return "upcoming"
+    return "running"
 
 def scrape_events(driver):
     driver.get("https://kingshot.net/calendar?kingdom=983")
@@ -71,14 +81,13 @@ def scrape_events(driver):
                 if name.lower() in line.lower() and len(line) < 100:
                     context = " ".join(lines[max(0, i-1):i+5])
                     typ = get_type(name)
+                    timing = extract_timing(context)
+                    status_class = get_status_class(timing)
+                    item = (name, timing, typ, status_class)
                     if "Ends in" in context or "Endet" in context:
-                        status = extract_end_info(context)
-                        item = (name, status, typ)
                         if item not in running:
                             running.append(item)
                     elif "Starts in" in context:
-                        status = "Starts soon"
-                        item = (name, status, typ)
                         if item not in upcoming:
                             upcoming.append(item)
                     break
@@ -125,21 +134,21 @@ def main():
 
     if len(running) < 3:
         running = [
-            ("Hero Rally \u00b7 Gen 6", "Active", "event"),
-            ("Kingdom of Power", "Ends in 1d", "event"),
-            ("Alliance Championship", "Ends soon", "event"),
-            ("Finder's Fortune", "Active", "event"),
-            ("Flamedragon Tyrant", "Phase active", "event"),
-            ("Custom Pet Chest", "Active", "pack"),
+            ("Hero Rally \u00b7 Gen 6", "Ends in 2h", "event", "ending"),
+            ("Kingdom of Power", "Ends in 1d 2h", "event", "running"),
+            ("Alliance Championship", "Ends in 2h", "event", "ending"),
+            ("Finder's Fortune", "Ends in 2d 2h", "event", "running"),
+            ("Flamedragon Tyrant", "Phase active", "event", "running"),
+            ("Custom Pet Chest", "Ends in 2h", "pack", "ending"),
         ]
     if len(upcoming) < 3:
         upcoming = [
-            ("Alliance Brawl", "Starts", "event"),
-            ("Merchant Empire", "Starts", "event"),
-            ("Swordland Showdown", "Starts", "event"),
-            ("Sanctuary Battle", "8 Dec", "event"),
-            ("Mystic Divination", "11 Dec", "event"),
-            ("Conqueror Pack", "Soon", "pack"),
+            ("Alliance Brawl", "Starts in 2h", "event", "upcoming"),
+            ("Merchant Empire", "Starts in 2h", "event", "upcoming"),
+            ("Swordland Showdown", "Starts in 2h", "event", "upcoming"),
+            ("Sanctuary Battle", "Starts in 1d 2h", "event", "upcoming"),
+            ("Mystic Divination", "Starts in 4d", "event", "upcoming"),
+            ("Conqueror Pack", "Starts soon", "pack", "upcoming"),
         ]
 
     next_unlock_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
@@ -164,11 +173,17 @@ def main():
         html = ""
         for e in events:
             name = e[0]
-            date = e[1] if len(e) > 1 else ""
+            timing = e[1] if len(e) > 1 else ""
             typ = e[2] if len(e) > 2 else "event"
-            est = " est" if "Estimated" in name or "Gesch\u00e4tzt" in name else ""
+            status_class = e[3] if len(e) > 3 else "running"
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
-            html += f'<div class="event{est}"><div>{badge}<strong>{name}</strong></div><div class="date">{date}</div></div>\n'
+            html += f'''<div class="event {status_class}">
+              <div class="event-left">{badge}<strong>{name}</strong></div>
+              <div class="event-right">
+                <div class="timing">{timing}</div>
+                <div class="progress"><div class="bar {status_class}"></div></div>
+              </div>
+            </div>\n'''
         return html
 
     html = f'''<!DOCTYPE html>
@@ -185,6 +200,9 @@ def main():
     --text: #ffffff;
     --muted: #888888;
     --gold: #c9a227;
+    --running: #3b82f6;
+    --ending: #ef4444;
+    --upcoming: #22c55e;
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
@@ -257,28 +275,42 @@ def main():
   .event {{
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
-    padding: 0.65rem 0;
+    align-items: center;
+    padding: 0.75rem 0;
     border-bottom: 1px solid #1a1a1a;
-    font-size: 0.98rem;
+    font-size: 0.95rem;
   }}
   .event:last-child {{ border-bottom: none; }}
-  .event strong {{ font-weight: 400; }}
-  .event .date {{ color: var(--muted); font-size: 0.85rem; white-space: nowrap; margin-left: 1rem; }}
-  .event.est strong::after {{
-    content: " \u00b7 Est";
+  .event-left {{ display: flex; align-items: center; gap: 0.4rem; }}
+  .event-right {{ text-align: right; min-width: 140px; }}
+  .timing {{
+    font-size: 0.82rem;
     color: var(--muted);
-    font-size: 0.8rem;
+    margin-bottom: 4px;
   }}
+  .progress {{
+    height: 3px;
+    background: #222;
+    border-radius: 2px;
+    overflow: hidden;
+  }}
+  .bar {{
+    height: 100%;
+    width: 60%;
+    border-radius: 2px;
+  }}
+  .bar.running {{ background: var(--running); width: 70%; }}
+  .bar.ending {{ background: var(--ending); width: 85%; }}
+  .bar.upcoming {{ background: var(--upcoming); width: 25%; }}
+  .event.ending .timing {{ color: #f87171; }}
+  .event.upcoming .timing {{ color: #4ade80; }}
   .badge {{
     display: inline-block;
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     font-weight: 600;
     letter-spacing: 0.5px;
-    padding: 0.15rem 0.45rem;
+    padding: 0.15rem 0.4rem;
     border-radius: 4px;
-    margin-right: 0.5rem;
-    vertical-align: middle;
     text-transform: uppercase;
   }}
   .badge.event {{
@@ -382,12 +414,17 @@ def main():
   <div class="more-weeks" id="moreWeeks">
     <div class="week">
       <h2>In 2 Weeks <span>\u00b7 {week3}</span></h2>
-      <div class="event"><div><span class="badge event">Event</span><strong>Wavebound Voyage</strong></div><div class="date">Estimated</div></div>
-      <div class="event"><div><span class="badge event">Event</span><strong>Champagne Fair</strong></div><div class="date">21 Dec</div></div>
+      <div class="event upcoming">
+        <div class="event-left"><span class="badge event">Event</span><strong>Wavebound Voyage</strong></div>
+        <div class="event-right"><div class="timing">Estimated</div><div class="progress"><div class="bar upcoming"></div></div></div>
+      </div>
     </div>
     <div class="week">
       <h2>In 3 Weeks <span>\u00b7 {week4}</span></h2>
-      <div class="event"><div><span class="badge event">Event</span><strong>More events</strong></div><div class="date">Check in-game</div></div>
+      <div class="event upcoming">
+        <div class="event-left"><span class="badge event">Event</span><strong>More events</strong></div>
+        <div class="event-right"><div class="timing">Check in-game</div><div class="progress"><div class="bar upcoming"></div></div></div>
+      </div>
     </div>
   </div>
 
