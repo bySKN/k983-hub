@@ -212,36 +212,29 @@ def main():
     next_kvk = datetime(2027, 1, 2, tzinfo=timezone.utc).date()
     kvk_date_str = next_kvk.strftime("%d %b")
 
+    # Timeline points
     timeline_points = []
     if days_left > 0:
-        timeline_points.append({"label": unlock_name, "sub": unlock_date_str, "days": days_left})
+        timeline_points.append({"label": unlock_name, "sub": unlock_date_str, "days": days_left, "active": False})
+
+    known_events = [
+        {"label": "Alliance Brawl", "date": datetime(2026, 12, 7, tzinfo=timezone.utc).date(), "active": True},
+        {"label": "Strongest Gov", "date": datetime(2026, 12, 14, tzinfo=timezone.utc).date(), "active": False},
+        {"label": "Castle Battle", "date": datetime(2026, 12, 19, tzinfo=timezone.utc).date(), "active": False},
+        {"label": "Flamedragon", "date": datetime(2026, 12, 20, tzinfo=timezone.utc).date(), "active": False},
+    ]
+    for ev in known_events:
+        d = (ev["date"] - today).days
+        if d >= 0:
+            timeline_points.append({"label": ev["label"], "sub": ev["date"].strftime("%d %b"), "days": d, "active": ev["active"] and d == 0})
+
     kvk_days = (next_kvk - today).days
     if kvk_days > 0:
-        timeline_points.append({"label": "KvK", "sub": kvk_date_str, "days": kvk_days})
+        timeline_points.append({"label": "KvK", "sub": kvk_date_str, "days": kvk_days, "active": False})
     transfer_start = datetime(2027, 1, 3, tzinfo=timezone.utc).date()
     transfer_days = (transfer_start - today).days
     if transfer_days > 0:
-        timeline_points.append({"label": "Transfer", "sub": "Jan 3\u20139", "days": transfer_days})
-
-    flame_date = datetime(2026, 12, 20, tzinfo=timezone.utc).date()
-    flame_days_left = (flame_date - today).days
-    if flame_days_left > 0:
-        timeline_points.append({"label": "Flamedragon", "sub": flame_date.strftime("%d %b"), "days": flame_days_left})
-
-    brawl_date = datetime(2026, 12, 12, tzinfo=timezone.utc).date()
-    brawl_days = (brawl_date - today).days
-    if brawl_days > 0:
-        timeline_points.append({"label": "Alliance Brawl", "sub": brawl_date.strftime("%d %b"), "days": brawl_days})
-
-    gov_date = datetime(2026, 12, 15, tzinfo=timezone.utc).date()
-    gov_days = (gov_date - today).days
-    if gov_days > 0:
-        timeline_points.append({"label": "Strongest Gov", "sub": gov_date.strftime("%d %b"), "days": gov_days})
-
-    mob_date = datetime(2026, 12, 18, tzinfo=timezone.utc).date()
-    mob_days = (mob_date - today).days
-    if mob_days > 0:
-        timeline_points.append({"label": "Alliance Mob", "sub": mob_date.strftime("%d %b"), "days": mob_days})
+        timeline_points.append({"label": "Transfer", "sub": "Jan 3\u20139", "days": transfer_days, "active": False})
 
     timeline_points.sort(key=lambda x: x["days"])
 
@@ -263,11 +256,13 @@ def main():
 
     has_future = len(future) > 0
 
+    # Timeline HTML
     tl_html = ""
     if timeline_points:
         tl_html = '<div class="timeline"><div class="tl-line">'
         for p in timeline_points:
-            tl_html += f'''<div class="tl-point">
+            active_class = " active" if p.get("active") else ""
+            tl_html += f'''<div class="tl-point{active_class}">
               <div class="tl-dot"></div>
               <div class="tl-label">{p["label"]}</div>
               <div class="tl-sub">{p["sub"]}</div>
@@ -387,6 +382,10 @@ def main():
     background: var(--gold);
     border-radius: 50%;
     margin: 0 auto 0.4rem;
+  }}
+  .tl-point.active .tl-dot {{
+    background: #4ade80;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
   }}
   .tl-label {{
     font-size: 0.7rem;
