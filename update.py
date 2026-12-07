@@ -63,25 +63,24 @@ def parse_hours(text):
         hours = 1
     return hours if hours > 0 else 999
 
-def get_status(timing):
+def get_display(timing):
     t = timing.lower()
+    hours = parse_hours(timing)
     if "ends in" in t:
-        h = parse_hours(t)
-        if h <= 24:
-            return "ending-soon", "red"
-        elif h <= 48:
-            return "ending", "orange"
+        if hours <= 12:
+            return timing, "urgent"
+        elif hours <= 24:
+            return timing, "soon"
         else:
-            return "running", "blue"
+            return timing, "running"
     elif "starts in" in t:
-        h = parse_hours(t)
-        if h <= 24:
-            return "starting-soon", "green"
-        elif h <= 168:
-            return "upcoming", "teal"
+        if hours <= 24:
+            return timing, "starting"
+        elif hours <= 72:
+            return timing, "soon-start"
         else:
-            return "later", "gray"
-    return "running", "blue"
+            return timing, "later"
+    return timing, "running"
 
 def extract_timing(context):
     ends = re.search(r"Ends in ([0-9dhm ]+)", context, re.I)
@@ -119,8 +118,8 @@ def scrape_events(driver):
                     context = " ".join(lines[max(0, i-1):i+5])
                     typ = get_type(name)
                     timing = extract_timing(context)
-                    status, color = get_status(timing)
-                    items.append((name, timing, typ, status, color))
+                    display, urgency = get_display(timing)
+                    items.append((name, display, typ, urgency))
                     break
 
         seen = set()
@@ -163,17 +162,16 @@ def main():
 
     if len(events) < 6:
         events = [
-            ("Alliance Championship", "Ends in 2h", "event", "ending-soon", "red"),
-            ("Hero Rally", "Ends in 2h", "event", "ending-soon", "red"),
-            ("Kingdom of Power", "Ends in 1d 2h", "event", "ending", "orange"),
-            ("Finder's Fortune", "Ends in 2d 2h", "event", "running", "blue"),
-            ("Alliance Brawl", "Starts in 2h", "event", "starting-soon", "green"),
-            ("Merchant Empire", "Starts in 2h", "event", "starting-soon", "green"),
-            ("Sanctuary Battle", "Starts in 1d", "event", "upcoming", "teal"),
-            ("Mystic Divination", "Starts in 4d", "event", "upcoming", "teal"),
-            ("Wavebound Voyage", "Starts in 10d", "event", "later", "gray"),
-            ("Champagne Fair", "Starts in 14d", "event", "later", "gray"),
-            ("Flamedragon Tyrant", "Phase active", "event", "running", "blue"),
+            ("Alliance Championship", "Ends in 2h", "event", "urgent"),
+            ("Hero Rally", "Ends in 2h", "event", "urgent"),
+            ("Kingdom of Power", "Ends in 1d 2h", "event", "soon"),
+            ("Finder's Fortune", "Ends in 2d 2h", "event", "running"),
+            ("Alliance Brawl", "Starts in 2h", "event", "starting"),
+            ("Merchant Empire", "Starts in 2h", "event", "starting"),
+            ("Sanctuary Battle", "Starts in 1d", "event", "soon-start"),
+            ("Mystic Divination", "Starts in 4d", "event", "later"),
+            ("Wavebound Voyage", "Starts in 10d", "event", "later"),
+            ("Flamedragon Tyrant", "Phase active", "event", "running"),
         ]
 
     next_unlock, days_left = get_current_unlock(today)
@@ -198,13 +196,12 @@ def main():
     def render_events(events, limit=8):
         html = ""
         for e in events[:limit]:
-            name, timing, typ, status, color = e
+            name, timing, typ, urgency = e
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
-            html += f'''<div class="event {status}">
+            html += f'''<div class="event {urgency}">
               <div class="event-left">{badge}<strong>{name}</strong></div>
               <div class="event-right">
-                <div class="timing {color}">{timing}</div>
-                <div class="progress"><div class="bar {color}"></div></div>
+                <div class="timing">{timing}</div>
               </div>
             </div>\n'''
         return html
@@ -212,13 +209,12 @@ def main():
     def render_more_events(events):
         html = ""
         for e in events[8:]:
-            name, timing, typ, status, color = e
+            name, timing, typ, urgency = e
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
-            html += f'''<div class="event {status}">
+            html += f'''<div class="event {urgency}">
               <div class="event-left">{badge}<strong>{name}</strong></div>
               <div class="event-right">
-                <div class="timing {color}">{timing}</div>
-                <div class="progress"><div class="bar {color}"></div></div>
+                <div class="timing">{timing}</div>
               </div>
             </div>\n'''
         return html
@@ -319,40 +315,24 @@ def main():
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 0;
+    padding: 0.8rem 0;
     border-bottom: 1px solid #1a1a1a;
     font-size: 0.95rem;
   }}
   .event:last-child {{ border-bottom: none; }}
-  .event-left {{ display: flex; align-items: center; gap: 0.4rem; }}
-  .event-right {{ text-align: right; min-width: 150px; }}
+  .event-left {{ display: flex; align-items: center; gap: 0.5rem; }}
+  .event-right {{ text-align: right; }}
   .timing {{
-    font-size: 0.82rem;
-    margin-bottom: 4px;
+    font-size: 0.85rem;
     font-weight: 500;
+    white-space: nowrap;
   }}
-  .timing.red {{ color: #f87171; }}
-  .timing.orange {{ color: #fb923c; }}
-  .timing.blue {{ color: #60a5fa; }}
-  .timing.green {{ color: #4ade80; }}
-  .timing.teal {{ color: #2dd4bf; }}
-  .timing.gray {{ color: #9ca3af; }}
-  .progress {{
-    height: 3px;
-    background: #222;
-    border-radius: 2px;
-    overflow: hidden;
-  }}
-  .bar {{
-    height: 100%;
-    border-radius: 2px;
-  }}
-  .bar.red {{ background: #ef4444; width: 90%; }}
-  .bar.orange {{ background: #f97316; width: 65%; }}
-  .bar.blue {{ background: #3b82f6; width: 50%; }}
-  .bar.green {{ background: #22c55e; width: 30%; }}
-  .bar.teal {{ background: #14b8a6; width: 20%; }}
-  .bar.gray {{ background: #6b7280; width: 15%; }}
+  .event.urgent .timing {{ color: #f87171; }}
+  .event.soon .timing {{ color: #fb923c; }}
+  .event.running .timing {{ color: #60a5fa; }}
+  .event.starting .timing {{ color: #4ade80; }}
+  .event.soon-start .timing {{ color: #2dd4bf; }}
+  .event.later .timing {{ color: #9ca3af; }}
   .badge {{
     display: inline-block;
     font-size: 0.62rem;
