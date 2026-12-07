@@ -220,9 +220,9 @@ def main():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kingdom 983</title>
+<title>K983</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {{
     --bg: #000000;
@@ -247,10 +247,11 @@ def main():
     margin-bottom: 2rem;
   }}
   header h1 {{
-    font-size: clamp(2.2rem, 8vw, 3.4rem);
-    font-weight: 600;
-    letter-spacing: -1.4px;
-    line-height: 0.95;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.8rem, 10vw, 4.2rem);
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 0.9;
     margin-bottom: 1rem;
   }}
   .tiles {{
@@ -393,7 +394,7 @@ def main():
 <body>
 <div class="wrap">
   <header>
-    <h1>Kingdom 983</h1>
+    <h1>K983</h1>
     <div class="tiles">
       <div class="tile">
         <label>Generation</label>
