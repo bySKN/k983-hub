@@ -260,6 +260,12 @@ def main():
     max-width: 480px;
     margin: 0 auto 0.5rem;
   }}
+  @media (min-width: 700px) {{
+    .tiles {{
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 100%;
+    }}
+  }}
   .tile {{
     background: var(--card);
     border: 1px solid var(--border);
@@ -283,9 +289,10 @@ def main():
     color: var(--gold);
   }}
   .tile .sub {{
-    font-size: 0.72rem;
-    color: var(--muted);
-    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    color: var(--gold);
+    font-weight: 500;
+    margin-top: 0.2rem;
   }}
   .events-list {{
     background: var(--card);
