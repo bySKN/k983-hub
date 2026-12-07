@@ -38,15 +38,16 @@
   }
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 0.6rem;
-    margin-bottom: 0.5rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    max-width: 480px;
+    margin: 0 auto 0.5rem;
   }
   .tile {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 0.7rem 0.6rem;
+    padding: 0.75rem 0.5rem;
     text-align: center;
   }
   .tile label {
@@ -55,10 +56,10 @@
     letter-spacing: 1px;
     color: var(--muted);
     display: block;
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.25rem;
   }
   .tile .val {
-    font-size: 1rem;
+    font-size: 1.05rem;
     font-weight: 500;
   }
   .tile .val.gold {
@@ -67,12 +68,7 @@
   .tile .sub {
     font-size: 0.72rem;
     color: var(--muted);
-    margin-top: 0.1rem;
-  }
-  @media (min-width: 700px) {
-    .tiles {
-      grid-template-columns: repeat(5, 1fr);
-    }
+    margin-top: 0.15rem;
   }
   .events-list {
     background: var(--card);
@@ -176,10 +172,6 @@
     <h1>Kingdom 983</h1>
     <div class="tiles">
       <div class="tile">
-        <label>Day</label>
-        <div class="val">453</div>
-      </div>
-      <div class="tile">
         <label>Generation</label>
         <div class="val gold">7</div>
         <div class="sub">Live</div>
@@ -187,12 +179,12 @@
       <div class="tile">
         <label>Next Unlock</label>
         <div class="val gold">In 42d</div>
-        <div class="sub">Advanced Truegold</div>
+        <div class="sub">18 Jan</div>
       </div>
       <div class="tile">
         <label>KvK</label>
         <div class="val">11/14 · 8/14</div>
-        <div class="sub">Prep · Castle</div>
+        <div class="sub">Next 02 Jan</div>
       </div>
       <div class="tile">
         <label>Transfer</label>
@@ -206,7 +198,7 @@
     <div class="event ending">
               <div class="event-left"><span class="badge event">Event</span><strong>Kingdom of Power</strong></div>
               <div class="event-right">
-                <div class="timing red">Ends in 5h 23m</div>
+                <div class="timing red">Ends in 5h 18m</div>
                 <div class="progress"><div class="bar red" style="width:18%"></div></div>
               </div>
             </div>
@@ -311,14 +303,14 @@
     <div class="event coming">
               <div class="event-left"><span class="badge event">Event</span><strong>Call of the Sovereign</strong></div>
               <div class="event-right">
-                <div class="timing green">Starts in 5h 23m</div>
+                <div class="timing green">Starts in 5h 18m</div>
                 
               </div>
             </div>
 <div class="event coming">
               <div class="event-left"><span class="badge event">Event</span><strong>Sanctuary Battle</strong></div>
               <div class="event-right">
-                <div class="timing green">Starts in 5h 23m</div>
+                <div class="timing green">Starts in 5h 18m</div>
                 
               </div>
             </div>
@@ -431,7 +423,7 @@
   </div>
 
   <div class="update-note">
-    Data last updated: 07 December 2026, 18:36 UTC (all times UTC)
+    Data last updated: 07 December 2026, 18:41 UTC (all times UTC)
   </div>
 </div>
 
