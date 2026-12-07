@@ -362,24 +362,8 @@ def main():
   }}
   .timeline {{
     margin: 1rem auto 1.5rem;
-    max-width: 640px;
+    max-width: 720px;
     padding: 0 0.5rem;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }}
-  .tl-line {{
-    min-width: max-content;
-    gap: 1.2rem;
-  }}
-  @media (max-width: 600px) {{
-    .tl-label {{
-      font-size: 0.68rem;
-      max-width: 80px;
-      white-space: normal;
-    }}
-    .tl-sub {{
-      font-size: 0.72rem;
-    }}
   }}
   .tl-line {{
     display: flex;
@@ -387,6 +371,20 @@ def main():
     align-items: flex-start;
     position: relative;
     padding-top: 0.6rem;
+    gap: 0.5rem;
+  }}
+  @media (max-width: 600px) {{
+    .tl-line {{
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem 0.8rem;
+    }}
+    .tl-point {{
+      min-width: 70px;
+    }}
+    .tl-label {{
+      font-size: 0.68rem;
+    }}
   }}
   .tl-line::before {{
     content: "";
