@@ -77,7 +77,7 @@ def get_status(timing):
         h = parse_hours(t)
         if h <= 24:
             return "starting-soon", "green"
-        elif h <= 72:
+        elif h <= 168:
             return "upcoming", "teal"
         else:
             return "later", "gray"
@@ -94,7 +94,7 @@ def extract_timing(context):
 
 def get_current_unlock(today):
     for unlock in UNLOCKS:
-        if unlock["date"] >= today:
+        if unlock["date"] > today:
             days = (unlock["date"] - today).days
             return unlock, days
     return UNLOCKS[-1], 0
@@ -139,7 +139,7 @@ def scrape_events(driver):
             return (2, 999)
 
         unique_items.sort(key=sort_key)
-        return unique_items[:12]
+        return unique_items[:20]
 
     except Exception as e:
         print("Scraping error:", e)
@@ -161,7 +161,7 @@ def main():
     finally:
         driver.quit()
 
-    if len(events) < 4:
+    if len(events) < 6:
         events = [
             ("Alliance Championship", "Ends in 2h", "event", "ending-soon", "red"),
             ("Hero Rally", "Ends in 2h", "event", "ending-soon", "red"),
@@ -170,6 +170,9 @@ def main():
             ("Alliance Brawl", "Starts in 2h", "event", "starting-soon", "green"),
             ("Merchant Empire", "Starts in 2h", "event", "starting-soon", "green"),
             ("Sanctuary Battle", "Starts in 1d", "event", "upcoming", "teal"),
+            ("Mystic Divination", "Starts in 4d", "event", "upcoming", "teal"),
+            ("Wavebound Voyage", "Starts in 10d", "event", "later", "gray"),
+            ("Champagne Fair", "Starts in 14d", "event", "later", "gray"),
             ("Flamedragon Tyrant", "Phase active", "event", "running", "blue"),
         ]
 
@@ -192,9 +195,23 @@ def main():
         current_gen = "6"
         next_gen_text = "Next: Gen 7"
 
-    def render_events(events):
+    def render_events(events, limit=8):
         html = ""
-        for e in events:
+        for e in events[:limit]:
+            name, timing, typ, status, color = e
+            badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
+            html += f'''<div class="event {status}">
+              <div class="event-left">{badge}<strong>{name}</strong></div>
+              <div class="event-right">
+                <div class="timing {color}">{timing}</div>
+                <div class="progress"><div class="bar {color}"></div></div>
+              </div>
+            </div>\n'''
+        return html
+
+    def render_more_events(events):
+        html = ""
+        for e in events[8:]:
             name, timing, typ, status, color = e
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
             html += f'''<div class="event {status}">
@@ -220,6 +237,9 @@ def main():
               <div class="date">{days_label}</div>
             </div>\n'''
         return html
+
+    more_html = render_more_events(events)
+    has_more = len(events) > 8
 
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -286,7 +306,7 @@ def main():
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 1.4rem 1.3rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
   }}
   .events-list h2 {{
     font-size: 0.8rem;
@@ -350,6 +370,28 @@ def main():
     background: #3f2e1e;
     color: #fbbf24;
   }}
+  .more-events {{
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.4rem 1.3rem;
+    margin-bottom: 2rem;
+  }}
+  .more-events.show {{ display: block; }}
+  .toggle-btn {{
+    display: {'block' if has_more else 'none'};
+    margin: 0.5rem auto 2rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.6rem 1.4rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }}
+  .toggle-btn:hover {{ color: var(--text); border-color: #444; }}
   .timeline {{ margin-top: 1rem; }}
   .timeline h2 {{
     font-size: 0.8rem;
@@ -409,6 +451,13 @@ def main():
     {render_events(events)}
   </div>
 
+  <button class="toggle-btn" onclick="toggleMore()">Show more events</button>
+
+  <div class="more-events" id="moreEvents">
+    <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#888; margin-bottom:1rem;">Further Events</h2>
+    {more_html}
+  </div>
+
   <div class="timeline">
     <h2>Upcoming Unlocks</h2>
     {render_unlocks(today)}
@@ -418,6 +467,19 @@ def main():
     Data last updated: {timestamp} (all times UTC)
   </div>
 </div>
+
+<script>
+function toggleMore() {{
+  const el = document.getElementById('moreEvents');
+  const btn = document.querySelector('.toggle-btn');
+  el.classList.toggle('show');
+  if (el.classList.contains('show')) {{
+    btn.textContent = 'Hide more events';
+  }} else {{
+    btn.textContent = 'Show more events';
+  }}
+}}
+</script>
 </body>
 </html>'''
 
