@@ -133,15 +133,21 @@ def main():
 
     next_unlock_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
     days_to_gen7 = (next_unlock_date - today).days
+
     if days_to_gen7 <= 0:
+        current_gen = "7"
+        next_gen_text = "Live"
         next_unlock_text = "Available"
         next_unlock_small = "Gen 7 is live"
-    elif days_to_gen7 == 1:
-        next_unlock_text = "Tomorrow"
-        next_unlock_small = "Gen 7 Heroes & Pets"
     else:
-        next_unlock_text = f"In {days_to_gen7} days"
-        next_unlock_small = "Gen 7 Heroes & Pets"
+        current_gen = "6"
+        next_gen_text = "Next: Gen 7"
+        if days_to_gen7 == 1:
+            next_unlock_text = "Tomorrow"
+            next_unlock_small = "Gen 7 Heroes & Pets"
+        else:
+            next_unlock_text = f"In {days_to_gen7} days"
+            next_unlock_small = "Gen 7 Heroes & Pets"
 
     def render_events(events):
         html = ""
@@ -329,8 +335,8 @@ def main():
   <div class="top-stats">
     <div class="stat">
       <label>Generation</label>
-      <div class="big">6</div>
-      <div class="small">Next: Gen 7</div>
+      <div class="big">{current_gen}</div>
+      <div class="small">{next_gen_text}</div>
     </div>
     <div class="stat">
       <label>Truegold</label>
