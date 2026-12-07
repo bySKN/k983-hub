@@ -371,16 +371,34 @@ def main():
     align-items: flex-start;
     position: relative;
     padding-top: 0.6rem;
-    gap: 0.5rem;
+    gap: 0.8rem;
   }}
-  @media (max-width: 600px) {{
+  @media (max-width: 700px) {{
+    .timeline {{
+      overflow-x: auto;
+      padding-bottom: 0.8rem;
+      -webkit-overflow-scrolling: touch;
+    }}
+    .timeline::-webkit-scrollbar {{
+      height: 4px;
+    }}
+    .timeline::-webkit-scrollbar-track {{
+      background: #1a1a1a;
+      border-radius: 2px;
+    }}
+    .timeline::-webkit-scrollbar-thumb {{
+      background: #c9a227;
+      border-radius: 2px;
+    }}
     .tl-line {{
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 1rem 0.8rem;
+      min-width: max-content;
+      justify-content: flex-start;
+      gap: 1.4rem;
+      padding: 0 0.5rem;
     }}
     .tl-point {{
-      min-width: 70px;
+      flex: 0 0 auto;
+      min-width: 90px;
     }}
     .tl-label {{
       font-size: 0.68rem;
