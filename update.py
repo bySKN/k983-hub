@@ -63,24 +63,17 @@ def parse_hours(text):
         hours = 1
     return hours if hours > 0 else 999
 
-def get_display(timing):
+def classify(timing):
     t = timing.lower()
     hours = parse_hours(timing)
     if "ends in" in t:
-        if hours <= 12:
-            return timing, "urgent"
-        elif hours <= 24:
-            return timing, "soon"
-        else:
-            return timing, "running"
-    elif "starts in" in t:
         if hours <= 24:
-            return timing, "starting"
-        elif hours <= 72:
-            return timing, "soon-start"
+            return "ending", "red", 90
         else:
-            return timing, "later"
-    return timing, "running"
+            return "running", "blue", 60
+    elif "starts in" in t:
+        return "coming", "green", 25
+    return "running", "blue", 50
 
 def extract_timing(context):
     ends = re.search(r"Ends in ([0-9dhm ]+)", context, re.I)
@@ -118,8 +111,8 @@ def scrape_events(driver):
                     context = " ".join(lines[max(0, i-1):i+5])
                     typ = get_type(name)
                     timing = extract_timing(context)
-                    display, urgency = get_display(timing)
-                    items.append((name, display, typ, urgency))
+                    status, color, width = classify(timing)
+                    items.append((name, timing, typ, status, color, width))
                     break
 
         seen = set()
@@ -155,24 +148,27 @@ def main():
 
     driver = setup_driver()
     try:
-        events = scrape_events(driver)
-        print(f"Found {len(events)} events")
+        all_events = scrape_events(driver)
+        print(f"Found {len(all_events)} events")
     finally:
         driver.quit()
 
-    if len(events) < 6:
-        events = [
-            ("Alliance Championship", "Ends in 2h", "event", "urgent"),
-            ("Hero Rally", "Ends in 2h", "event", "urgent"),
-            ("Kingdom of Power", "Ends in 1d 2h", "event", "soon"),
-            ("Finder's Fortune", "Ends in 2d 2h", "event", "running"),
-            ("Alliance Brawl", "Starts in 2h", "event", "starting"),
-            ("Merchant Empire", "Starts in 2h", "event", "starting"),
-            ("Sanctuary Battle", "Starts in 1d", "event", "soon-start"),
-            ("Mystic Divination", "Starts in 4d", "event", "later"),
-            ("Wavebound Voyage", "Starts in 10d", "event", "later"),
-            ("Flamedragon Tyrant", "Phase active", "event", "running"),
+    if len(all_events) < 6:
+        all_events = [
+            ("Alliance Championship", "Ends in 2h", "event", "ending", "red", 90),
+            ("Hero Rally", "Ends in 2h", "event", "ending", "red", 90),
+            ("Kingdom of Power", "Ends in 1d 2h", "event", "running", "blue", 60),
+            ("Finder's Fortune", "Ends in 2d 2h", "event", "running", "blue", 55),
+            ("Alliance Brawl", "Starts in 2h", "event", "coming", "green", 20),
+            ("Merchant Empire", "Starts in 2h", "event", "coming", "green", 20),
+            ("Sanctuary Battle", "Starts in 1d", "event", "coming", "green", 25),
+            ("Mystic Divination", "Starts in 4d", "event", "coming", "green", 30),
+            ("Wavebound Voyage", "Starts in 10d", "event", "coming", "green", 15),
+            ("Flamedragon Tyrant", "Phase active", "event", "running", "blue", 50),
         ]
+
+    current = [e for e in all_events if e[3] in ("running", "ending")]
+    future = [e for e in all_events if e[3] == "coming"]
 
     next_unlock, days_left = get_current_unlock(today)
     if days_left <= 0:
@@ -193,28 +189,16 @@ def main():
         current_gen = "6"
         next_gen_text = "Next: Gen 7"
 
-    def render_events(events, limit=8):
+    def render_events(events):
         html = ""
-        for e in events[:limit]:
-            name, timing, typ, urgency = e
+        for e in events:
+            name, timing, typ, status, color, width = e
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
-            html += f'''<div class="event {urgency}">
+            html += f'''<div class="event {status}">
               <div class="event-left">{badge}<strong>{name}</strong></div>
               <div class="event-right">
-                <div class="timing">{timing}</div>
-              </div>
-            </div>\n'''
-        return html
-
-    def render_more_events(events):
-        html = ""
-        for e in events[8:]:
-            name, timing, typ, urgency = e
-            badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
-            html += f'''<div class="event {urgency}">
-              <div class="event-left">{badge}<strong>{name}</strong></div>
-              <div class="event-right">
-                <div class="timing">{timing}</div>
+                <div class="timing {color}">{timing}</div>
+                <div class="progress"><div class="bar {color}" style="width:{width}%"></div></div>
               </div>
             </div>\n'''
         return html
@@ -234,8 +218,7 @@ def main():
             </div>\n'''
         return html
 
-    more_html = render_more_events(events)
-    has_more = len(events) > 8
+    has_future = len(future) > 0
 
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -315,24 +298,34 @@ def main():
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.8rem 0;
+    padding: 0.75rem 0;
     border-bottom: 1px solid #1a1a1a;
     font-size: 0.95rem;
   }}
   .event:last-child {{ border-bottom: none; }}
-  .event-left {{ display: flex; align-items: center; gap: 0.5rem; }}
-  .event-right {{ text-align: right; }}
+  .event-left {{ display: flex; align-items: center; gap: 0.4rem; }}
+  .event-right {{ text-align: right; min-width: 150px; }}
   .timing {{
-    font-size: 0.85rem;
+    font-size: 0.82rem;
+    margin-bottom: 4px;
     font-weight: 500;
-    white-space: nowrap;
   }}
-  .event.urgent .timing {{ color: #f87171; }}
-  .event.soon .timing {{ color: #fb923c; }}
-  .event.running .timing {{ color: #60a5fa; }}
-  .event.starting .timing {{ color: #4ade80; }}
-  .event.soon-start .timing {{ color: #2dd4bf; }}
-  .event.later .timing {{ color: #9ca3af; }}
+  .timing.red {{ color: #f87171; }}
+  .timing.blue {{ color: #60a5fa; }}
+  .timing.green {{ color: #4ade80; }}
+  .progress {{
+    height: 3px;
+    background: #222;
+    border-radius: 2px;
+    overflow: hidden;
+  }}
+  .bar {{
+    height: 100%;
+    border-radius: 2px;
+  }}
+  .bar.red {{ background: #ef4444; }}
+  .bar.blue {{ background: #3b82f6; }}
+  .bar.green {{ background: #22c55e; }}
   .badge {{
     display: inline-block;
     font-size: 0.62rem;
@@ -360,7 +353,7 @@ def main():
   }}
   .more-events.show {{ display: block; }}
   .toggle-btn {{
-    display: {'block' if has_more else 'none'};
+    display: {'block' if has_future else 'none'};
     margin: 0.5rem auto 2rem;
     background: transparent;
     border: 1px solid var(--border);
@@ -427,15 +420,15 @@ def main():
   </div>
 
   <div class="events-list">
-    <h2>Events & Packs</h2>
-    {render_events(events)}
+    <h2>Now & Ending Soon</h2>
+    {render_events(current)}
   </div>
 
-  <button class="toggle-btn" onclick="toggleMore()">Show more events</button>
+  <button class="toggle-btn" onclick="toggleMore()">Show upcoming events</button>
 
   <div class="more-events" id="moreEvents">
-    <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#888; margin-bottom:1rem;">Further Events</h2>
-    {more_html}
+    <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#888; margin-bottom:1rem;">Upcoming</h2>
+    {render_events(future)}
   </div>
 
   <div class="timeline">
@@ -454,9 +447,9 @@ function toggleMore() {{
   const btn = document.querySelector('.toggle-btn');
   el.classList.toggle('show');
   if (el.classList.contains('show')) {{
-    btn.textContent = 'Hide more events';
+    btn.textContent = 'Hide upcoming events';
   }} else {{
-    btn.textContent = 'Show more events';
+    btn.textContent = 'Show upcoming events';
   }}
 }}
 </script>
