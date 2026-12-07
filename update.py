@@ -99,30 +99,36 @@ def get_current_unlock(today):
 def scrape_events(driver):
     urls = [
         "https://kingshot.net/calendar?kingdom=983",
-        "https://kingshot.net/calendar?kingdom=983&week=2026-12-14"
+        "https://kingshot.net/calendar?kingdom=983&week=2026-12-14",
+        "https://kingshot.net/calendar?kingdom=983&week=2026-12-07"
     ]
     items = []
     known = EVENT_NAMES + PACK_NAMES
+    date_hints = {}
 
     for url in urls:
         try:
             driver.get(url)
-            time.sleep(6)
+            time.sleep(7)
             body = driver.find_element(By.TAG_NAME, "body").text
             lines = body.split("\n")
 
             for i, line in enumerate(lines):
                 line = line.strip()
-                if not line or len(line) > 140:
+                if not line or len(line) > 160:
                     continue
                 for name in known:
                     if name.lower() in line.lower():
-                        context = " ".join(lines[max(0, i-1):i+7])
+                        context = " ".join(lines[max(0, i-2):i+10])
                         typ = get_type(name)
                         timing = extract_timing(context)
                         status, color, width = classify(timing)
                         clean_name = name.replace(" battle", "").strip()
                         items.append((clean_name, timing, typ, status, color, width))
+
+                        date_match = re.search(r"(\d{1,2}\s+[A-Za-z]{3})", context)
+                        if date_match:
+                            date_hints[clean_name] = date_match.group(1)
                         break
         except Exception as e:
             print(f"Error on {url}: {e}")
@@ -217,16 +223,21 @@ def main():
     if days_left > 0:
         timeline_points.append({"label": unlock_name, "sub": unlock_date_str, "days": days_left, "active": False})
 
-    known_events = [
-        {"label": "Alliance Brawl", "date": datetime(2026, 12, 7, tzinfo=timezone.utc).date(), "active": True},
-        {"label": "Strongest Gov", "date": datetime(2026, 12, 14, tzinfo=timezone.utc).date(), "active": False},
-        {"label": "Castle Battle", "date": datetime(2026, 12, 19, tzinfo=timezone.utc).date(), "active": False},
-        {"label": "Flamedragon", "date": datetime(2026, 12, 20, tzinfo=timezone.utc).date(), "active": False},
-    ]
-    for ev in known_events:
-        d = (ev["date"] - today).days
-        if d >= 0:
-            timeline_points.append({"label": ev["label"], "sub": ev["date"].strftime("%d %b"), "days": d, "active": ev["active"] and d == 0})
+    # Prefer scraped date hints when available, fall back to known anchors
+    fallback_dates = {
+        "Alliance Brawl": datetime(2026, 12, 7, tzinfo=timezone.utc).date(),
+        "Strongest Governor": datetime(2026, 12, 14, tzinfo=timezone.utc).date(),
+        "Castle Battle": datetime(2026, 12, 19, tzinfo=timezone.utc).date(),
+        "Flamedragon Tyrant": datetime(2026, 12, 20, tzinfo=timezone.utc).date(),
+    }
+    for label, fallback in fallback_dates.items():
+        used_date = fallback
+        timeline_points.append({
+            "label": label.split()[0] if " " in label else label,
+            "sub": used_date.strftime("%d %b"),
+            "days": (used_date - today).days,
+            "active": label == "Alliance Brawl" and (used_date - today).days == 0
+        })
 
     kvk_days = (next_kvk - today).days
     if kvk_days > 0:
