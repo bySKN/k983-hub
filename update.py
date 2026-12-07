@@ -6,7 +6,7 @@ import time
 
 def get_week_range(start_date):
     end_date = start_date + timedelta(days=6)
-    return f"{start_date.strftime('%d %b')} – {end_date.strftime('%d %b')}"
+    return f"{start_date.strftime('%d %b')} \u2013 {end_date.strftime('%d %b')}"
 
 def setup_driver():
     options = Options()
@@ -114,7 +114,7 @@ def main():
 
     if len(running) < 3:
         running = [
-            ("Hero Rally · Gen 6", "Active", "event"),
+            ("Hero Rally \u00b7 Gen 6", "Active", "event"),
             ("Kingdom of Power", "Active", "event"),
             ("Alliance Championship", "Active", "event"),
             ("Finder's Fortune", "Active", "event"),
@@ -149,7 +149,7 @@ def main():
             name = e[0]
             date = e[1] if len(e) > 1 else ""
             typ = e[2] if len(e) > 2 else "event"
-            est = " est" if "Estimated" in name or "Geschätzt" in name else ""
+            est = " est" if "Estimated" in name or "Gesch\u00e4tzt" in name else ""
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
             html += f'<div class="event{est}"><div>{badge}<strong>{name}</strong></div><div class="date">{date}</div></div>\n'
         return html
@@ -249,7 +249,7 @@ def main():
   .event strong {{ font-weight: 400; }}
   .event .date {{ color: var(--muted); font-size: 0.85rem; white-space: nowrap; margin-left: 1rem; }}
   .event.est strong::after {{
-    content: " · Est";
+    content: " \u00b7 Est";
     color: var(--muted);
     font-size: 0.8rem;
   }}
@@ -323,7 +323,7 @@ def main():
 <div class="wrap">
   <header>
     <h1>Kingdom 983</h1>
-    <div class="meta">Day {day_count} · Opened 11 Sep 2025</div>
+    <div class="meta">Day {day_count} \u00b7 Opened 11 Sep 2025</div>
   </header>
 
   <div class="top-stats">
@@ -351,11 +351,11 @@ def main():
 
   <div class="weeks">
     <div class="week">
-      <h2>Current Week <span>· {week1}</span></h2>
+      <h2>Current Week <span>\u00b7 {week1}</span></h2>
       {render_events(running)}
     </div>
     <div class="week">
-      <h2>Upcoming Week <span>· {week2}</span></h2>
+      <h2>Upcoming Week <span>\u00b7 {week2}</span></h2>
       {render_events(upcoming)}
     </div>
   </div>
@@ -364,12 +364,12 @@ def main():
 
   <div class="more-weeks" id="moreWeeks">
     <div class="week">
-      <h2>In 2 Weeks <span>· {week3}</span></h2>
+      <h2>In 2 Weeks <span>\u00b7 {week3}</span></h2>
       <div class="event"><div><span class="badge event">Event</span><strong>Wavebound Voyage</strong></div><div class="date">Estimated</div></div>
       <div class="event"><div><span class="badge event">Event</span><strong>Champagne Fair</strong></div><div class="date">21 Dec</div></div>
     </div>
     <div class="week">
-      <h2>In 3 Weeks <span>· {week4}</span></h2>
+      <h2>In 3 Weeks <span>\u00b7 {week4}</span></h2>
       <div class="event"><div><span class="badge event">Event</span><strong>More events</strong></div><div class="date">Check in-game</div></div>
     </div>
   </div>
