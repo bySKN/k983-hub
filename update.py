@@ -183,19 +183,20 @@ def main():
     future = [e for e in all_events if e[3] == "coming"]
 
     next_unlock, days_left = get_current_unlock(today)
+    unlock_date_str = next_unlock["date"].strftime("%d %b")
     if days_left <= 0:
         unlock_text = "Available"
-        unlock_small = next_unlock["name"]
     elif days_left == 1:
         unlock_text = "Tomorrow"
-        unlock_small = next_unlock["name"]
     else:
         unlock_text = f"In {days_left}d"
-        unlock_small = next_unlock["name"]
 
     gen7_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
     current_gen = "7" if today >= gen7_date else "6"
     next_gen_text = "Live" if current_gen == "7" else "Next: Gen 7"
+
+    next_kvk = datetime(2027, 1, 2, tzinfo=timezone.utc).date()
+    kvk_date_str = next_kvk.strftime("%d %b")
 
     def render_events(events, show_bar=True):
         html = ""
@@ -254,15 +255,16 @@ def main():
   }}
   .tiles {{
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 0.6rem;
-    margin-bottom: 0.5rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    max-width: 480px;
+    margin: 0 auto 0.5rem;
   }}
   .tile {{
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 0.7rem 0.6rem;
+    padding: 0.75rem 0.5rem;
     text-align: center;
   }}
   .tile label {{
@@ -271,10 +273,10 @@ def main():
     letter-spacing: 1px;
     color: var(--muted);
     display: block;
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.25rem;
   }}
   .tile .val {{
-    font-size: 1rem;
+    font-size: 1.05rem;
     font-weight: 500;
   }}
   .tile .val.gold {{
@@ -283,12 +285,7 @@ def main():
   .tile .sub {{
     font-size: 0.72rem;
     color: var(--muted);
-    margin-top: 0.1rem;
-  }}
-  @media (min-width: 700px) {{
-    .tiles {{
-      grid-template-columns: repeat(5, 1fr);
-    }}
+    margin-top: 0.15rem;
   }}
   .events-list {{
     background: var(--card);
@@ -392,10 +389,6 @@ def main():
     <h1>Kingdom 983</h1>
     <div class="tiles">
       <div class="tile">
-        <label>Day</label>
-        <div class="val">{day_count}</div>
-      </div>
-      <div class="tile">
         <label>Generation</label>
         <div class="val gold">{current_gen}</div>
         <div class="sub">{next_gen_text}</div>
@@ -403,12 +396,12 @@ def main():
       <div class="tile">
         <label>Next Unlock</label>
         <div class="val gold">{unlock_text}</div>
-        <div class="sub">{unlock_small}</div>
+        <div class="sub">{unlock_date_str}</div>
       </div>
       <div class="tile">
         <label>KvK</label>
         <div class="val">11/14 \u00b7 8/14</div>
-        <div class="sub">Prep \u00b7 Castle</div>
+        <div class="sub">Next {kvk_date_str}</div>
       </div>
       <div class="tile">
         <label>Transfer</label>
