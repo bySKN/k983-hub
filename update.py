@@ -237,47 +237,64 @@ def main():
     background: var(--bg);
     color: var(--text);
     line-height: 1.45;
-    padding: 1.5rem 1rem 3rem;
+    padding: 1.2rem 1rem 3rem;
     font-weight: 400;
   }}
   .wrap {{ max-width: 820px; margin: 0 auto; }}
   header {{
     text-align: center;
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
   }}
   header h1 {{
-    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-size: clamp(2.2rem, 8vw, 3.4rem);
     font-weight: 600;
-    letter-spacing: -1.5px;
+    letter-spacing: -1.4px;
     line-height: 0.95;
-    margin-bottom: 0.8rem;
+    margin-bottom: 1rem;
   }}
-  .status-bar {{
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 1.2rem 1.8rem;
-    font-size: 0.88rem;
+  .tiles {{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+  }}
+  .tile {{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 0.6rem;
+    text-align: center;
+  }}
+  .tile label {{
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
     color: var(--muted);
-    align-items: baseline;
+    display: block;
+    margin-bottom: 0.2rem;
   }}
-  .status-bar .item {{
-    display: flex;
-    align-items: baseline;
-    gap: 0.35rem;
-  }}
-  .status-bar strong {{
-    color: var(--text);
+  .tile .val {{
+    font-size: 1rem;
     font-weight: 500;
   }}
-  .status-bar .gold {{
+  .tile .val.gold {{
     color: var(--gold);
+  }}
+  .tile .sub {{
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.1rem;
+  }}
+  @media (min-width: 700px) {{
+    .tiles {{
+      grid-template-columns: repeat(5, 1fr);
+    }}
   }}
   .events-list {{
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.4rem 1.3rem;
+    padding: 1.3rem 1.2rem;
     margin-bottom: 1rem;
   }}
   .events-list h2 {{
@@ -293,15 +310,15 @@ def main():
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 0;
+    padding: 0.7rem 0;
     border-bottom: 1px solid #1a1a1a;
-    font-size: 0.97rem;
+    font-size: 0.95rem;
   }}
   .event:last-child {{ border-bottom: none; }}
   .event-left {{ display: flex; align-items: center; gap: 0.5rem; }}
-  .event-right {{ text-align: right; min-width: 150px; }}
+  .event-right {{ text-align: right; min-width: 140px; }}
   .timing {{
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     margin-bottom: 3px;
     font-weight: 500;
   }}
@@ -343,17 +360,17 @@ def main():
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.4rem 1.3rem;
+    padding: 1.3rem 1.2rem;
     margin-bottom: 2rem;
   }}
   .more-events.show {{ display: block; }}
   .toggle-btn {{
     display: {'block' if has_future else 'none'};
-    margin: 0.6rem auto 2rem;
+    margin: 0.5rem auto 2rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--muted);
-    padding: 0.6rem 1.4rem;
+    padding: 0.55rem 1.3rem;
     border-radius: 6px;
     cursor: pointer;
     font-size: 0.85rem;
@@ -373,12 +390,30 @@ def main():
 <div class="wrap">
   <header>
     <h1>Kingdom 983</h1>
-    <div class="status-bar">
-      <div class="item">Day <strong>{day_count}</strong></div>
-      <div class="item">Gen <strong class="gold">{current_gen}</strong> <span>{next_gen_text}</span></div>
-      <div class="item">Next <strong class="gold">{unlock_text}</strong> <span>{unlock_small}</span></div>
-      <div class="item">KvK <strong>11/14 \u00b7 8/14</strong></div>
-      <div class="item">Transfer <strong class="gold">Jan 3\u20139</strong></div>
+    <div class="tiles">
+      <div class="tile">
+        <label>Day</label>
+        <div class="val">{day_count}</div>
+      </div>
+      <div class="tile">
+        <label>Generation</label>
+        <div class="val gold">{current_gen}</div>
+        <div class="sub">{next_gen_text}</div>
+      </div>
+      <div class="tile">
+        <label>Next Unlock</label>
+        <div class="val gold">{unlock_text}</div>
+        <div class="sub">{unlock_small}</div>
+      </div>
+      <div class="tile">
+        <label>KvK</label>
+        <div class="val">11/14 \u00b7 8/14</div>
+        <div class="sub">Prep \u00b7 Castle</div>
+      </div>
+      <div class="tile">
+        <label>Transfer</label>
+        <div class="val gold">Jan 3\u20139</div>
+      </div>
     </div>
   </header>
 
