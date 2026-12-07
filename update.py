@@ -33,10 +33,10 @@ PACK_NAMES = [
 ]
 
 UNLOCKS = [
-    {"name": "Generation 7 Heroes & Pets", "date": datetime(2026, 12, 7, tzinfo=timezone.utc).date()},
-    {"name": "Advanced Truegold Research", "date": datetime(2027, 1, 18, tzinfo=timezone.utc).date()},
-    {"name": "Generation 8 Heroes", "date": datetime(2027, 3, 1, tzinfo=timezone.utc).date()},
-    {"name": "Generation 9 + Governor Gear Infusion", "date": datetime(2027, 5, 24, tzinfo=timezone.utc).date()},
+    {"name": "Gen 7 Heroes & Pets", "date": datetime(2026, 12, 7, tzinfo=timezone.utc).date()},
+    {"name": "Advanced Truegold", "date": datetime(2027, 1, 18, tzinfo=timezone.utc).date()},
+    {"name": "Generation 8", "date": datetime(2027, 3, 1, tzinfo=timezone.utc).date()},
+    {"name": "Generation 9", "date": datetime(2027, 5, 24, tzinfo=timezone.utc).date()},
     {"name": "Truegold 9 & 10", "date": datetime(2027, 7, 5, tzinfo=timezone.utc).date()},
 ]
 
@@ -59,20 +59,26 @@ def parse_hours(text):
         hours += int(m.group(1))
     m = re.search(r"(\d+)\s*m", text)
     if m and hours == 0:
-        hours = max(1, int(m.group(1)) // 60)
+        hours = max(1, int(m.group(1)) // 60 or 1)
     return hours if hours > 0 else 9999
+
+def bar_width(hours):
+    if hours >= 9999:
+        return 50
+    max_h = 14 * 24
+    pct = min(95, max(15, int((hours / max_h) * 90)))
+    return pct
 
 def classify(timing):
     t = timing.lower()
     hours = parse_hours(timing)
     if "ends in" in t:
-        if hours <= 24:
-            return "ending", "red", min(95, 70 + (24 - hours) * 1)
-        else:
-            return "running", "blue", max(40, 70 - hours)
+        color = "red" if hours <= 24 else "blue"
+        status = "ending" if hours <= 24 else "running"
+        return status, color, bar_width(hours)
     elif "starts in" in t:
-        return "coming", "green", max(15, 40 - hours // 2)
-    return "running", "blue", 50
+        return "coming", "green", 0
+    return "running", "blue", bar_width(hours)
 
 def extract_timing(context):
     ends = re.search(r"Ends in ([0-9dhm ]+)", context, re.I)
@@ -91,51 +97,54 @@ def get_current_unlock(today):
     return UNLOCKS[-1], 0
 
 def scrape_events(driver):
-    driver.get("https://kingshot.net/calendar?kingdom=983")
-    time.sleep(7)
-
+    urls = [
+        "https://kingshot.net/calendar?kingdom=983",
+        "https://kingshot.net/calendar?kingdom=983&week=2026-12-14"
+    ]
     items = []
-    try:
-        body = driver.find_element(By.TAG_NAME, "body").text
-        lines = body.split("\n")
-        known = EVENT_NAMES + PACK_NAMES
+    known = EVENT_NAMES + PACK_NAMES
 
-        for i, line in enumerate(lines):
-            line = line.strip()
-            if not line or len(line) > 120:
-                continue
-            for name in known:
-                if name.lower() in line.lower():
-                    context = " ".join(lines[max(0, i-1):i+6])
-                    typ = get_type(name)
-                    timing = extract_timing(context)
-                    status, color, width = classify(timing)
-                    clean_name = name.replace(" battle", "").strip()
-                    items.append((clean_name, timing, typ, status, color, width))
-                    break
+    for url in urls:
+        try:
+            driver.get(url)
+            time.sleep(6)
+            body = driver.find_element(By.TAG_NAME, "body").text
+            lines = body.split("\n")
 
-        seen = set()
-        unique_items = []
-        for item in items:
-            if item[0] not in seen:
-                seen.add(item[0])
-                unique_items.append(item)
+            for i, line in enumerate(lines):
+                line = line.strip()
+                if not line or len(line) > 140:
+                    continue
+                for name in known:
+                    if name.lower() in line.lower():
+                        context = " ".join(lines[max(0, i-1):i+7])
+                        typ = get_type(name)
+                        timing = extract_timing(context)
+                        status, color, width = classify(timing)
+                        clean_name = name.replace(" battle", "").strip()
+                        items.append((clean_name, timing, typ, status, color, width))
+                        break
+        except Exception as e:
+            print(f"Error on {url}: {e}")
 
-        def sort_key(item):
-            timing = item[1].lower()
-            h = parse_hours(timing)
-            if "ends in" in timing:
-                return (0, h)
-            if "starts in" in timing:
-                return (1, h)
-            return (2, 9999)
+    seen = set()
+    unique_items = []
+    for item in items:
+        if item[0] not in seen:
+            seen.add(item[0])
+            unique_items.append(item)
 
-        unique_items.sort(key=sort_key)
-        return unique_items[:25]
+    def sort_key(item):
+        timing = item[1].lower()
+        h = parse_hours(timing)
+        if "ends in" in timing:
+            return (0, h)
+        if "starts in" in timing:
+            return (1, h)
+        return (2, 9999)
 
-    except Exception as e:
-        print("Scraping error:", e)
-        return []
+    unique_items.sort(key=sort_key)
+    return unique_items[:30]
 
 def main():
     now = datetime.now(timezone.utc)
@@ -152,16 +161,19 @@ def main():
     finally:
         driver.quit()
 
+    has_flame = any("flamedragon" in e[0].lower() for e in all_events)
+    if not has_flame:
+        all_events.append(("Flamedragon Tyrant", "Starts in 12d", "event", "coming", "green", 0))
+
     if len(all_events) < 5:
         all_events = [
-            ("Kingdom of Power", "Ends in 14h", "event", "ending", "red", 90),
-            ("Armament Competition", "Ends in 1d 14h", "event", "running", "blue", 55),
-            ("Finder's Fortune", "Ends in 1d 14h", "event", "running", "blue", 55),
-            ("Hall of Heroes", "Ends in 1d 14h", "pack", "running", "blue", 55),
-            ("Call of the Sovereign", "Starts in 14h", "event", "coming", "green", 25),
-            ("Sanctuary Battle", "Starts in 14h", "event", "coming", "green", 25),
-            ("Officer Project", "Starts in 1d 14h", "event", "coming", "green", 20),
-            ("Flamedragon Tyrant", "Starts in 12d", "event", "coming", "green", 15),
+            ("Kingdom of Power", "Ends in 14h", "event", "ending", "red", 25),
+            ("Armament Competition", "Ends in 1d 14h", "event", "running", "blue", 40),
+            ("Finder's Fortune", "Ends in 1d 14h", "event", "running", "blue", 40),
+            ("Hall of Heroes", "Ends in 1d 14h", "pack", "running", "blue", 40),
+            ("Call of the Sovereign", "Starts in 14h", "event", "coming", "green", 0),
+            ("Sanctuary Battle", "Starts in 14h", "event", "coming", "green", 0),
+            ("Flamedragon Tyrant", "Starts in 12d", "event", "coming", "green", 0),
         ]
 
     current = [e for e in all_events if e[3] in ("running", "ending")]
@@ -182,32 +194,34 @@ def main():
     current_gen = "7" if today >= gen7_date else "6"
     next_gen_text = "Live" if current_gen == "7" else "Next: Gen 7"
 
-    def render_events(events):
+    def render_events(events, show_bar=True):
         html = ""
         for e in events:
             name, timing, typ, status, color, width = e
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
+            bar_html = f'<div class="progress"><div class="bar {color}" style="width:{width}%"></div></div>' if show_bar and width > 0 else ""
             html += f'''<div class="event {status}">
               <div class="event-left">{badge}<strong>{name}</strong></div>
               <div class="event-right">
                 <div class="timing {color}">{timing}</div>
-                <div class="progress"><div class="bar {color}" style="width:{width}%"></div></div>
+                {bar_html}
               </div>
             </div>\n'''
         return html
 
-    def render_unlocks(today):
-        html = ""
+    def render_timeline(today):
+        html = '<div class="timeline-bar">'
         for unlock in UNLOCKS:
             days = (unlock["date"] - today).days
-            if days < 0:
+            if days < -30:
                 continue
-            highlight = " highlight" if unlock == next_unlock else ""
-            days_label = "Now" if days <= 0 else (f"{days}d" if days < 60 else unlock["date"].strftime("%d %b"))
-            html += f'''<div class="tl-item{highlight}">
-              <div><strong>{unlock["name"]}</strong></div>
-              <div class="date">{days_label}</div>
-            </div>\n'''
+            active = " active" if unlock == next_unlock else ""
+            label = "Now" if days <= 0 else (f"{days}d" if days < 60 else unlock["date"].strftime("%d %b"))
+            html += f'''<div class="tl-card{active}">
+              <div class="tl-label">{label}</div>
+              <div class="tl-name">{unlock["name"]}</div>
+            </div>'''
+        html += '</div>'
         return html
 
     has_future = len(future) > 0
@@ -218,6 +232,8 @@ def main():
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kingdom 983</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {{
     --bg: #000000;
@@ -229,90 +245,90 @@ def main():
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.4;
+    line-height: 1.45;
     padding: 1.5rem 1rem 3rem;
-    font-weight: 300;
+    font-weight: 400;
   }}
-  .wrap {{ max-width: 900px; margin: 0 auto; }}
+  .wrap {{ max-width: 920px; margin: 0 auto; }}
   header {{
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.8rem;
     flex-wrap: wrap;
     gap: 1rem;
   }}
   header h1 {{
-    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-size: clamp(2.2rem, 5.5vw, 3.8rem);
     font-weight: 500;
-    letter-spacing: -1.5px;
+    letter-spacing: -1.2px;
     line-height: 0.95;
   }}
-  header .meta {{ color: var(--muted); font-size: 0.95rem; }}
+  header .meta {{ color: var(--muted); font-size: 0.9rem; font-weight: 400; }}
   .timeline-bar {{
     display: flex;
-    gap: 0.6rem;
+    gap: 0.5rem;
     overflow-x: auto;
-    padding-bottom: 0.5rem;
+    padding-bottom: 0.6rem;
     margin-bottom: 1.8rem;
+    scrollbar-width: thin;
   }}
   .tl-card {{
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 0.7rem 0.9rem;
-    min-width: 140px;
+    padding: 0.65rem 0.85rem;
+    min-width: 130px;
     flex-shrink: 0;
+    text-align: center;
   }}
   .tl-card.active {{
     border-color: var(--gold);
     background: #111;
   }}
-  .tl-card label {{
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--muted);
+  .tl-label {{
+    font-size: 0.7rem;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 0.15rem;
   }}
-  .tl-card .val {{
-    font-size: 1.1rem;
-    margin-top: 0.2rem;
-  }}
-  .tl-card .sub {{
-    font-size: 0.75rem;
-    color: var(--muted);
+  .tl-name {{
+    font-size: 0.78rem;
+    color: var(--text);
+    font-weight: 400;
   }}
   .events-list {{
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.4rem 1.3rem;
+    padding: 1.3rem 1.2rem;
     margin-bottom: 1rem;
   }}
   .events-list h2 {{
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
-    letter-spacing: 2px;
+    letter-spacing: 1.8px;
     color: var(--muted);
-    margin-bottom: 1rem;
+    margin-bottom: 0.9rem;
+    font-weight: 500;
   }}
   .event {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 0;
+    padding: 0.7rem 0;
     border-bottom: 1px solid #1a1a1a;
     font-size: 0.95rem;
   }}
   .event:last-child {{ border-bottom: none; }}
-  .event-left {{ display: flex; align-items: center; gap: 0.4rem; }}
-  .event-right {{ text-align: right; min-width: 150px; }}
+  .event-left {{ display: flex; align-items: center; gap: 0.45rem; }}
+  .event-right {{ text-align: right; min-width: 145px; }}
   .timing {{
-    font-size: 0.82rem;
-    margin-bottom: 4px;
+    font-size: 0.8rem;
+    margin-bottom: 3px;
     font-weight: 500;
   }}
   .timing.red {{ color: #f87171; }}
@@ -323,6 +339,7 @@ def main():
     background: #222;
     border-radius: 2px;
     overflow: hidden;
+    margin-top: 2px;
   }}
   .bar {{
     height: 100%;
@@ -330,14 +347,13 @@ def main():
   }}
   .bar.red {{ background: #ef4444; }}
   .bar.blue {{ background: #3b82f6; }}
-  .bar.green {{ background: #22c55e; }}
   .badge {{
     display: inline-block;
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     font-weight: 600;
-    letter-spacing: 0.5px;
-    padding: 0.15rem 0.4rem;
-    border-radius: 4px;
+    letter-spacing: 0.4px;
+    padding: 0.12rem 0.38rem;
+    border-radius: 3px;
     text-transform: uppercase;
   }}
   .badge.event {{
@@ -353,74 +369,29 @@ def main():
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.4rem 1.3rem;
+    padding: 1.3rem 1.2rem;
     margin-bottom: 2rem;
   }}
   .more-events.show {{ display: block; }}
   .toggle-btn {{
     display: {'block' if has_future else 'none'};
-    margin: 0.5rem auto 2rem;
+    margin: 0.4rem auto 1.8rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--muted);
-    padding: 0.6rem 1.4rem;
+    padding: 0.55rem 1.3rem;
     border-radius: 6px;
     cursor: pointer;
-    font-size: 0.85rem;
-    letter-spacing: 0.5px;
+    font-size: 0.82rem;
+    letter-spacing: 0.4px;
+    font-family: inherit;
   }}
   .toggle-btn:hover {{ color: var(--text); border-color: #444; }}
-  .stats-row {{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-bottom: 2rem;
-  }}
-  @media (max-width: 600px) {{
-    .stats-row {{ grid-template-columns: 1fr; }}
-  }}
-  .stat-box {{
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 1rem 1.1rem;
-  }}
-  .stat-box h3 {{
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--muted);
-    margin-bottom: 0.6rem;
-  }}
-  .stat-box .big {{
-    font-size: 1.4rem;
-    margin-bottom: 0.2rem;
-  }}
-  .stat-box .small {{
-    font-size: 0.8rem;
-    color: var(--muted);
-  }}
-  .timeline {{ margin-top: 1rem; }}
-  .timeline h2 {{
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--muted);
-    margin-bottom: 1rem;
-  }}
-  .tl-item {{
-    display: flex;
-    justify-content: space-between;
-    padding: 0.7rem 0;
-    border-bottom: 1px solid #1a1a1a;
-  }}
-  .tl-item:last-child {{ border-bottom: none; }}
-  .tl-item.highlight strong {{ color: var(--gold); }}
   .update-note {{
     margin-top: 2rem;
     text-align: center;
     color: var(--muted);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
   }}
 </style>
 </head>
@@ -431,49 +402,18 @@ def main():
     <div class="meta">Day {day_count} \u00b7 Opened 11 Sep 2025</div>
   </header>
 
-  <div class="timeline-bar">
-    <div class="tl-card">
-      <label>Generation</label>
-      <div class="val">{current_gen}</div>
-      <div class="sub">{next_gen_text}</div>
-    </div>
-    <div class="tl-card active">
-      <label>Next Unlock</label>
-      <div class="val">{unlock_text}</div>
-      <div class="sub">{unlock_small}</div>
-    </div>
-    <div class="tl-card">
-      <label>Truegold</label>
-      <div class="val">TG8</div>
-      <div class="sub">War Academy</div>
-    </div>
-    <div class="tl-card">
-      <label>KvK</label>
-      <div class="val">11/14 \u00b7 8/14</div>
-      <div class="sub">Prep \u00b7 Castle</div>
-    </div>
-    <div class="tl-card">
-      <label>Transfer</label>
-      <div class="val">Jan 3\u20139</div>
-      <div class="sub">Next window</div>
-    </div>
-  </div>
+  {render_timeline(today)}
 
   <div class="events-list">
     <h2>Now & Ending Soon</h2>
-    {render_events(current)}
+    {render_events(current, show_bar=True)}
   </div>
 
   <button class="toggle-btn" onclick="toggleMore()">Show upcoming events</button>
 
   <div class="more-events" id="moreEvents">
-    <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#888; margin-bottom:1rem;">Upcoming (sorted by start)</h2>
-    {render_events(future)}
-  </div>
-
-  <div class="timeline">
-    <h2>Upcoming Unlocks</h2>
-    {render_unlocks(today)}
+    <h2 style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1.8px; color:#888; margin-bottom:0.9rem; font-weight:500;">Upcoming</h2>
+    {render_events(future, show_bar=False)}
   </div>
 
   <div class="update-note">
@@ -498,7 +438,7 @@ function toggleMore() {{
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"Updated at {timestamp} | Day {day_count}")
+    print(f"Updated at {timestamp} | Day {day_count} | Events: {len(all_events)}")
 
 if __name__ == "__main__":
     main()
