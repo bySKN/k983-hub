@@ -43,31 +43,36 @@ def parse_hours(text):
         return 999
     text = text.lower()
     hours = 0
-    m = re.search(r"(\d+)\s*d", text)
-    if m: hours += int(m.group(1)) * 24
-    m = re.search(r"(\d+)\s*h", text)
-    if m: hours += int(m.group(1))
-    m = re.search(r"(\d+)\s*m", text)
-    if m and hours == 0: hours = 1
+    if "d" in text:
+        m = re.search(r"(\d+)\s*d", text)
+        if m:
+            hours += int(m.group(1)) * 24
+    if "h" in text:
+        m = re.search(r"(\d+)\s*h", text)
+        if m:
+            hours += int(m.group(1))
+    if "m" in text and hours == 0:
+        hours = 1
     return hours if hours > 0 else 999
 
 def get_status(timing):
     t = timing.lower()
-    hours = parse_hours(t)
     if "ends in" in t:
-        if hours <= 24:
+        h = parse_hours(t)
+        if h <= 24:
             return "ending-soon", "red"
-        elif hours <= 72:
-            return "ending", "yellow"
+        elif h <= 48:
+            return "ending", "orange"
         else:
             return "running", "blue"
     elif "starts in" in t:
-        if hours <= 24:
+        h = parse_hours(t)
+        if h <= 24:
             return "starting-soon", "green"
-        elif hours <= 72:
-            return "starting", "teal"
+        elif h <= 72:
+            return "upcoming", "teal"
         else:
-            return "upcoming", "gray"
+            return "later", "gray"
     return "running", "blue"
 
 def extract_timing(context):
@@ -100,27 +105,30 @@ def scrape_events(driver):
                     typ = get_type(name)
                     timing = extract_timing(context)
                     status, color = get_status(timing)
-                    item = (name, timing, typ, status, color)
-                    if item not in items:
-                        items.append(item)
+                    items.append((name, timing, typ, status, color))
                     break
 
-        def unique(lst):
-            seen = set()
-            out = []
-            for item in lst:
-                key = item[0]
-                if key not in seen:
-                    seen.add(key)
-                    out.append(item)
-            return out
+        seen = set()
+        unique_items = []
+        for item in items:
+            if item[0] not in seen:
+                seen.add(item[0])
+                unique_items.append(item)
 
-        items = unique(items)[:16]
+        def sort_key(item):
+            timing = item[1].lower()
+            if "ends in" in timing:
+                return (0, parse_hours(timing))
+            if "starts in" in timing:
+                return (1, parse_hours(timing))
+            return (2, 999)
+
+        unique_items.sort(key=sort_key)
+        return unique_items[:12]
 
     except Exception as e:
         print("Scraping error:", e)
-
-    return items
+        return []
 
 def main():
     now = datetime.now(timezone.utc)
@@ -133,22 +141,20 @@ def main():
 
     driver = setup_driver()
     try:
-        items = scrape_events(driver)
-        print(f"Items: {len(items)}")
+        events = scrape_events(driver)
+        print(f"Found {len(events)} events")
     finally:
         driver.quit()
 
-    if len(items) < 4:
-        items = [
-            ("Hero Rally \u00b7 Gen 6", "Ends in 2h", "event", "ending-soon", "red"),
+    if len(events) < 4:
+        events = [
             ("Alliance Championship", "Ends in 2h", "event", "ending-soon", "red"),
-            ("Kingdom of Power", "Ends in 1d 2h", "event", "ending", "yellow"),
+            ("Hero Rally", "Ends in 2h", "event", "ending-soon", "red"),
+            ("Kingdom of Power", "Ends in 1d 2h", "event", "ending", "orange"),
             ("Finder's Fortune", "Ends in 2d 2h", "event", "running", "blue"),
-            ("Custom Pet Chest", "Ends in 2h", "pack", "ending-soon", "red"),
             ("Alliance Brawl", "Starts in 2h", "event", "starting-soon", "green"),
             ("Merchant Empire", "Starts in 2h", "event", "starting-soon", "green"),
-            ("Sanctuary Battle", "Starts in 1d 2h", "event", "starting", "teal"),
-            ("Mystic Divination", "Starts in 4d", "event", "upcoming", "gray"),
+            ("Sanctuary Battle", "Starts in 1d", "event", "upcoming", "teal"),
             ("Flamedragon Tyrant", "Phase active", "event", "running", "blue"),
         ]
 
@@ -166,14 +172,14 @@ def main():
         next_unlock_text = f"In {days_to_gen7} days" if days_to_gen7 > 1 else "Tomorrow"
         next_unlock_small = "Gen 7 Heroes & Pets"
 
-    def render_items(items):
+    def render_events(events):
         html = ""
-        for e in items:
+        for e in events:
             name, timing, typ, status, color = e
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
-            html += f'''<div class="item {status}">
-              <div class="item-left">{badge}<strong>{name}</strong></div>
-              <div class="item-right">
+            html += f'''<div class="event {status}">
+              <div class="event-left">{badge}<strong>{name}</strong></div>
+              <div class="event-right">
                 <div class="timing {color}">{timing}</div>
                 <div class="progress"><div class="bar {color}"></div></div>
               </div>
@@ -204,7 +210,7 @@ def main():
     padding: 1.5rem 1rem 3rem;
     font-weight: 300;
   }}
-  .wrap {{ max-width: 820px; margin: 0 auto; }}
+  .wrap {{ max-width: 900px; margin: 0 auto; }}
   header {{
     display: flex;
     justify-content: space-between;
@@ -240,38 +246,38 @@ def main():
   }}
   .stat .big {{ font-size: 1.6rem; font-weight: 400; margin: 0.3rem 0 0.2rem; }}
   .stat .small {{ font-size: 0.8rem; color: var(--muted); }}
-  .list {{
+  .events-list {{
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.2rem 1.4rem 0.5rem;
-    margin-bottom: 1.5rem;
+    padding: 1.4rem 1.3rem;
+    margin-bottom: 2rem;
   }}
-  .list h2 {{
-    font-size: 0.75rem;
+  .events-list h2 {{
+    font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--muted);
-    margin-bottom: 0.8rem;
+    margin-bottom: 1rem;
   }}
-  .item {{
+  .event {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.8rem 0;
+    padding: 0.75rem 0;
     border-bottom: 1px solid #1a1a1a;
     font-size: 0.95rem;
   }}
-  .item:last-child {{ border-bottom: none; }}
-  .item-left {{ display: flex; align-items: center; gap: 0.5rem; }}
-  .item-right {{ text-align: right; min-width: 150px; }}
+  .event:last-child {{ border-bottom: none; }}
+  .event-left {{ display: flex; align-items: center; gap: 0.4rem; }}
+  .event-right {{ text-align: right; min-width: 150px; }}
   .timing {{
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     margin-bottom: 4px;
     font-weight: 500;
   }}
   .timing.red {{ color: #f87171; }}
-  .timing.yellow {{ color: #fbbf24; }}
+  .timing.orange {{ color: #fb923c; }}
   .timing.blue {{ color: #60a5fa; }}
   .timing.green {{ color: #4ade80; }}
   .timing.teal {{ color: #2dd4bf; }}
@@ -287,14 +293,14 @@ def main():
     border-radius: 2px;
   }}
   .bar.red {{ background: #ef4444; width: 90%; }}
-  .bar.yellow {{ background: #f59e0b; width: 65%; }}
+  .bar.orange {{ background: #f97316; width: 65%; }}
   .bar.blue {{ background: #3b82f6; width: 50%; }}
-  .bar.green {{ background: #22c55e; width: 20%; }}
-  .bar.teal {{ background: #14b8a6; width: 35%; }}
+  .bar.green {{ background: #22c55e; width: 30%; }}
+  .bar.teal {{ background: #14b8a6; width: 20%; }}
   .bar.gray {{ background: #6b7280; width: 15%; }}
   .badge {{
     display: inline-block;
-    font-size: 0.6rem;
+    font-size: 0.62rem;
     font-weight: 600;
     letter-spacing: 0.5px;
     padding: 0.15rem 0.4rem;
@@ -318,16 +324,24 @@ def main():
     margin-bottom: 1.5rem;
     justify-content: center;
   }}
-  .legend span {{ display: flex; align-items: center; gap: 0.35rem; }}
+  .legend span {{
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }}
   .dot {{
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    display: inline-block;
   }}
+  .dot.red {{ background: #ef4444; }}
+  .dot.orange {{ background: #f97316; }}
+  .dot.blue {{ background: #3b82f6; }}
+  .dot.green {{ background: #22c55e; }}
+  .dot.teal {{ background: #14b8a6; }}
   .timeline {{ margin-top: 1rem; }}
   .timeline h2 {{
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--muted);
@@ -380,17 +394,16 @@ def main():
   </div>
 
   <div class="legend">
-    <span><span class="dot" style="background:#ef4444"></span> Ends < 24h</span>
-    <span><span class="dot" style="background:#f59e0b"></span> Ends 1\u20133d</span>
-    <span><span class="dot" style="background:#3b82f6"></span> Running</span>
-    <span><span class="dot" style="background:#22c55e"></span> Starts < 24h</span>
-    <span><span class="dot" style="background:#14b8a6"></span> Starts 1\u20133d</span>
-    <span><span class="dot" style="background:#6b7280"></span> Later</span>
+    <span><div class="dot red"></div> Ending soon (<24h)</span>
+    <span><div class="dot orange"></div> Ending (1\u20132d)</span>
+    <span><div class="dot blue"></div> Running</span>
+    <span><div class="dot green"></div> Starting soon (<24h)</span>
+    <span><div class="dot teal"></div> Upcoming</span>
   </div>
 
-  <div class="list">
+  <div class="events-list">
     <h2>Events & Packs</h2>
-    {render_items(items)}
+    {render_events(events)}
   </div>
 
   <div class="timeline">
