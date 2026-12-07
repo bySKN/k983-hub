@@ -212,21 +212,6 @@ def main():
             </div>\n'''
         return html
 
-    def render_timeline(today):
-        html = '<div class="timeline-bar">'
-        for unlock in UNLOCKS:
-            days = (unlock["date"] - today).days
-            if days < -30:
-                continue
-            active = " active" if unlock == next_unlock else ""
-            label = "Now" if days <= 0 else (f"{days}d" if days < 60 else unlock["date"].strftime("%d %b"))
-            html += f'''<div class="tl-card{active}">
-              <div class="tl-label">{label}</div>
-              <div class="tl-name">{unlock["name"]}</div>
-            </div>'''
-        html += '</div>'
-        return html
-
     has_future = len(future) > 0
 
     html = f'''<!DOCTYPE html>
@@ -257,51 +242,34 @@ def main():
   }}
   .wrap {{ max-width: 920px; margin: 0 auto; }}
   header {{
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 2rem;
-    flex-wrap: wrap;
-    gap: 1rem;
+    margin-bottom: 2.2rem;
   }}
   header h1 {{
     font-size: clamp(2.8rem, 7vw, 4.6rem);
     font-weight: 500;
     letter-spacing: -1.8px;
     line-height: 0.92;
+    margin-bottom: 0.6rem;
   }}
-  header .meta {{ color: var(--muted); font-size: 1rem; font-weight: 400; }}
-  .timeline-bar {{
+  .status-bar {{
     display: flex;
-    gap: 0.6rem;
-    overflow-x: auto;
-    padding-bottom: 0.6rem;
-    margin-bottom: 2rem;
-    scrollbar-width: thin;
+    flex-wrap: wrap;
+    gap: 1.5rem 2rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+    align-items: baseline;
   }}
-  .tl-card {{
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.75rem 0.9rem;
-    min-width: 145px;
-    flex-shrink: 0;
-    text-align: center;
+  .status-bar .item {{
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
   }}
-  .tl-card.active {{
-    border-color: var(--gold);
-    background: #111;
-  }}
-  .tl-label {{
-    font-size: 0.75rem;
-    color: var(--gold);
-    font-weight: 500;
-    margin-bottom: 0.2rem;
-  }}
-  .tl-name {{
-    font-size: 0.82rem;
+  .status-bar strong {{
     color: var(--text);
-    font-weight: 400;
+    font-weight: 500;
+  }}
+  .status-bar .gold {{
+    color: var(--gold);
   }}
   .events-list {{
     background: var(--card);
@@ -402,10 +370,14 @@ def main():
 <div class="wrap">
   <header>
     <h1>Kingdom 983</h1>
-    <div class="meta">Day {day_count} \u00b7 Opened 11 Sep 2025</div>
+    <div class="status-bar">
+      <div class="item">Day <strong>{day_count}</strong></div>
+      <div class="item">Gen <strong class="gold">{current_gen}</strong> <span>{next_gen_text}</span></div>
+      <div class="item">Next <strong class="gold">{unlock_text}</strong> <span>{unlock_small}</span></div>
+      <div class="item">KvK <strong>11/14 \u00b7 8/14</strong></div>
+      <div class="item">Transfer <strong class="gold">Jan 3\u20139</strong></div>
+    </div>
   </header>
-
-  {render_timeline(today)}
 
   <div class="events-list">
     <h2>Now & Ending Soon</h2>
