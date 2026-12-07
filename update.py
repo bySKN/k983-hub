@@ -5,10 +5,6 @@ from datetime import datetime, timezone, timedelta
 import time
 import re
 
-def get_week_range(start_date):
-    end_date = start_date + timedelta(days=6)
-    return f"{start_date.strftime('%d %b')} \u2013 {end_date.strftime('%d %b')}"
-
 def setup_driver():
     options = Options()
     options.add_argument("--headless=new")
@@ -42,31 +38,52 @@ def get_type(name):
             return "pack"
     return "event"
 
+def parse_hours(text):
+    if not text:
+        return 999
+    text = text.lower()
+    hours = 0
+    m = re.search(r"(\d+)\s*d", text)
+    if m: hours += int(m.group(1)) * 24
+    m = re.search(r"(\d+)\s*h", text)
+    if m: hours += int(m.group(1))
+    m = re.search(r"(\d+)\s*m", text)
+    if m and hours == 0: hours = 1
+    return hours if hours > 0 else 999
+
+def get_status(timing):
+    t = timing.lower()
+    hours = parse_hours(t)
+    if "ends in" in t:
+        if hours <= 24:
+            return "ending-soon", "red"
+        elif hours <= 72:
+            return "ending", "yellow"
+        else:
+            return "running", "blue"
+    elif "starts in" in t:
+        if hours <= 24:
+            return "starting-soon", "green"
+        elif hours <= 72:
+            return "starting", "teal"
+        else:
+            return "upcoming", "gray"
+    return "running", "blue"
+
 def extract_timing(context):
     ends = re.search(r"Ends in ([0-9dhm ]+)", context, re.I)
     starts = re.search(r"Starts in ([0-9dhm ]+)", context, re.I)
-    end_date = re.search(r"Ends ([A-Za-z]+, [A-Za-z]+ \d+)", context)
     if ends:
         return f"Ends in {ends.group(1).strip()}"
     if starts:
         return f"Starts in {starts.group(1).strip()}"
-    if end_date:
-        return end_date.group(1)
     return "Active"
-
-def get_status_class(status):
-    if "Ends in" in status and any(x in status for x in ["m", "h"]) and "d" not in status:
-        return "ending"
-    if "Starts in" in status:
-        return "upcoming"
-    return "running"
 
 def scrape_events(driver):
     driver.get("https://kingshot.net/calendar?kingdom=983")
     time.sleep(6)
 
-    running = []
-    upcoming = []
+    items = []
 
     try:
         body = driver.find_element(By.TAG_NAME, "body").text
@@ -82,14 +99,10 @@ def scrape_events(driver):
                     context = " ".join(lines[max(0, i-1):i+5])
                     typ = get_type(name)
                     timing = extract_timing(context)
-                    status_class = get_status_class(timing)
-                    item = (name, timing, typ, status_class)
-                    if "Ends in" in context or "Endet" in context:
-                        if item not in running:
-                            running.append(item)
-                    elif "Starts in" in context:
-                        if item not in upcoming:
-                            upcoming.append(item)
+                    status, color = get_status(timing)
+                    item = (name, timing, typ, status, color)
+                    if item not in items:
+                        items.append(item)
                     break
 
         def unique(lst):
@@ -102,13 +115,12 @@ def scrape_events(driver):
                     out.append(item)
             return out
 
-        running = unique(running)[:10]
-        upcoming = unique(upcoming)[:10]
+        items = unique(items)[:16]
 
     except Exception as e:
         print("Scraping error:", e)
 
-    return running, upcoming
+    return items
 
 def main():
     now = datetime.now(timezone.utc)
@@ -118,37 +130,26 @@ def main():
     day_count = (now.date() - open_date.date()).days + 1
 
     today = now.date()
-    monday = today - timedelta(days=today.weekday())
-
-    week1 = get_week_range(monday)
-    week2 = get_week_range(monday + timedelta(days=7))
-    week3 = get_week_range(monday + timedelta(days=14))
-    week4 = get_week_range(monday + timedelta(days=21))
 
     driver = setup_driver()
     try:
-        running, upcoming = scrape_events(driver)
-        print(f"Running: {len(running)} | Upcoming: {len(upcoming)}")
+        items = scrape_events(driver)
+        print(f"Items: {len(items)}")
     finally:
         driver.quit()
 
-    if len(running) < 3:
-        running = [
-            ("Hero Rally \u00b7 Gen 6", "Ends in 2h", "event", "ending"),
-            ("Kingdom of Power", "Ends in 1d 2h", "event", "running"),
-            ("Alliance Championship", "Ends in 2h", "event", "ending"),
-            ("Finder's Fortune", "Ends in 2d 2h", "event", "running"),
-            ("Flamedragon Tyrant", "Phase active", "event", "running"),
-            ("Custom Pet Chest", "Ends in 2h", "pack", "ending"),
-        ]
-    if len(upcoming) < 3:
-        upcoming = [
-            ("Alliance Brawl", "Starts in 2h", "event", "upcoming"),
-            ("Merchant Empire", "Starts in 2h", "event", "upcoming"),
-            ("Swordland Showdown", "Starts in 2h", "event", "upcoming"),
-            ("Sanctuary Battle", "Starts in 1d 2h", "event", "upcoming"),
-            ("Mystic Divination", "Starts in 4d", "event", "upcoming"),
-            ("Conqueror Pack", "Starts soon", "pack", "upcoming"),
+    if len(items) < 4:
+        items = [
+            ("Hero Rally \u00b7 Gen 6", "Ends in 2h", "event", "ending-soon", "red"),
+            ("Alliance Championship", "Ends in 2h", "event", "ending-soon", "red"),
+            ("Kingdom of Power", "Ends in 1d 2h", "event", "ending", "yellow"),
+            ("Finder's Fortune", "Ends in 2d 2h", "event", "running", "blue"),
+            ("Custom Pet Chest", "Ends in 2h", "pack", "ending-soon", "red"),
+            ("Alliance Brawl", "Starts in 2h", "event", "starting-soon", "green"),
+            ("Merchant Empire", "Starts in 2h", "event", "starting-soon", "green"),
+            ("Sanctuary Battle", "Starts in 1d 2h", "event", "starting", "teal"),
+            ("Mystic Divination", "Starts in 4d", "event", "upcoming", "gray"),
+            ("Flamedragon Tyrant", "Phase active", "event", "running", "blue"),
         ]
 
     next_unlock_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
@@ -162,26 +163,19 @@ def main():
     else:
         current_gen = "6"
         next_gen_text = "Next: Gen 7"
-        if days_to_gen7 == 1:
-            next_unlock_text = "Tomorrow"
-            next_unlock_small = "Gen 7 Heroes & Pets"
-        else:
-            next_unlock_text = f"In {days_to_gen7} days"
-            next_unlock_small = "Gen 7 Heroes & Pets"
+        next_unlock_text = f"In {days_to_gen7} days" if days_to_gen7 > 1 else "Tomorrow"
+        next_unlock_small = "Gen 7 Heroes & Pets"
 
-    def render_events(events):
+    def render_items(items):
         html = ""
-        for e in events:
-            name = e[0]
-            timing = e[1] if len(e) > 1 else ""
-            typ = e[2] if len(e) > 2 else "event"
-            status_class = e[3] if len(e) > 3 else "running"
+        for e in items:
+            name, timing, typ, status, color = e
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
-            html += f'''<div class="event {status_class}">
-              <div class="event-left">{badge}<strong>{name}</strong></div>
-              <div class="event-right">
-                <div class="timing">{timing}</div>
-                <div class="progress"><div class="bar {status_class}"></div></div>
+            html += f'''<div class="item {status}">
+              <div class="item-left">{badge}<strong>{name}</strong></div>
+              <div class="item-right">
+                <div class="timing {color}">{timing}</div>
+                <div class="progress"><div class="bar {color}"></div></div>
               </div>
             </div>\n'''
         return html
@@ -200,9 +194,6 @@ def main():
     --text: #ffffff;
     --muted: #888888;
     --gold: #c9a227;
-    --running: #3b82f6;
-    --ending: #ef4444;
-    --upcoming: #22c55e;
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
@@ -213,7 +204,7 @@ def main():
     padding: 1.5rem 1rem 3rem;
     font-weight: 300;
   }}
-  .wrap {{ max-width: 1100px; margin: 0 auto; }}
+  .wrap {{ max-width: 820px; margin: 0 auto; }}
   header {{
     display: flex;
     justify-content: space-between;
@@ -249,45 +240,42 @@ def main():
   }}
   .stat .big {{ font-size: 1.6rem; font-weight: 400; margin: 0.3rem 0 0.2rem; }}
   .stat .small {{ font-size: 0.8rem; color: var(--muted); }}
-  .weeks {{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    margin-bottom: 1rem;
-  }}
-  @media (max-width: 800px) {{
-    .weeks {{ grid-template-columns: 1fr; }}
-  }}
-  .week {{
+  .list {{
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 1.4rem 1.3rem;
+    padding: 1.2rem 1.4rem 0.5rem;
+    margin-bottom: 1.5rem;
   }}
-  .week h2 {{
-    font-size: 0.8rem;
+  .list h2 {{
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--muted);
-    margin-bottom: 1rem;
+    margin-bottom: 0.8rem;
   }}
-  .week h2 span {{ color: var(--gold); }}
-  .event {{
+  .item {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 0;
+    padding: 0.8rem 0;
     border-bottom: 1px solid #1a1a1a;
     font-size: 0.95rem;
   }}
-  .event:last-child {{ border-bottom: none; }}
-  .event-left {{ display: flex; align-items: center; gap: 0.4rem; }}
-  .event-right {{ text-align: right; min-width: 140px; }}
+  .item:last-child {{ border-bottom: none; }}
+  .item-left {{ display: flex; align-items: center; gap: 0.5rem; }}
+  .item-right {{ text-align: right; min-width: 150px; }}
   .timing {{
-    font-size: 0.82rem;
-    color: var(--muted);
+    font-size: 0.8rem;
     margin-bottom: 4px;
+    font-weight: 500;
   }}
+  .timing.red {{ color: #f87171; }}
+  .timing.yellow {{ color: #fbbf24; }}
+  .timing.blue {{ color: #60a5fa; }}
+  .timing.green {{ color: #4ade80; }}
+  .timing.teal {{ color: #2dd4bf; }}
+  .timing.gray {{ color: #9ca3af; }}
   .progress {{
     height: 3px;
     background: #222;
@@ -296,17 +284,17 @@ def main():
   }}
   .bar {{
     height: 100%;
-    width: 60%;
     border-radius: 2px;
   }}
-  .bar.running {{ background: var(--running); width: 70%; }}
-  .bar.ending {{ background: var(--ending); width: 85%; }}
-  .bar.upcoming {{ background: var(--upcoming); width: 25%; }}
-  .event.ending .timing {{ color: #f87171; }}
-  .event.upcoming .timing {{ color: #4ade80; }}
+  .bar.red {{ background: #ef4444; width: 90%; }}
+  .bar.yellow {{ background: #f59e0b; width: 65%; }}
+  .bar.blue {{ background: #3b82f6; width: 50%; }}
+  .bar.green {{ background: #22c55e; width: 20%; }}
+  .bar.teal {{ background: #14b8a6; width: 35%; }}
+  .bar.gray {{ background: #6b7280; width: 15%; }}
   .badge {{
     display: inline-block;
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     font-weight: 600;
     letter-spacing: 0.5px;
     padding: 0.15rem 0.4rem;
@@ -321,32 +309,25 @@ def main():
     background: #3f2e1e;
     color: #fbbf24;
   }}
-  .more-weeks {{
-    display: none;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    margin-bottom: 2rem;
-  }}
-  .more-weeks.show {{ display: grid; }}
-  @media (max-width: 800px) {{
-    .more-weeks {{ grid-template-columns: 1fr; }}
-  }}
-  .toggle-btn {{
-    display: block;
-    margin: 0.5rem auto 2rem;
-    background: transparent;
-    border: 1px solid var(--border);
+  .legend {{
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
     color: var(--muted);
-    padding: 0.6rem 1.4rem;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 0.85rem;
-    letter-spacing: 0.5px;
+    margin-bottom: 1.5rem;
+    justify-content: center;
   }}
-  .toggle-btn:hover {{ color: var(--text); border-color: #444; }}
+  .legend span {{ display: flex; align-items: center; gap: 0.35rem; }}
+  .dot {{
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }}
   .timeline {{ margin-top: 1rem; }}
   .timeline h2 {{
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--muted);
@@ -398,34 +379,18 @@ def main():
     </div>
   </div>
 
-  <div class="weeks">
-    <div class="week">
-      <h2>Current Week <span>\u00b7 {week1}</span></h2>
-      {render_events(running)}
-    </div>
-    <div class="week">
-      <h2>Upcoming Week <span>\u00b7 {week2}</span></h2>
-      {render_events(upcoming)}
-    </div>
+  <div class="legend">
+    <span><span class="dot" style="background:#ef4444"></span> Ends < 24h</span>
+    <span><span class="dot" style="background:#f59e0b"></span> Ends 1\u20133d</span>
+    <span><span class="dot" style="background:#3b82f6"></span> Running</span>
+    <span><span class="dot" style="background:#22c55e"></span> Starts < 24h</span>
+    <span><span class="dot" style="background:#14b8a6"></span> Starts 1\u20133d</span>
+    <span><span class="dot" style="background:#6b7280"></span> Later</span>
   </div>
 
-  <button class="toggle-btn" onclick="toggleMore()">Show further weeks</button>
-
-  <div class="more-weeks" id="moreWeeks">
-    <div class="week">
-      <h2>In 2 Weeks <span>\u00b7 {week3}</span></h2>
-      <div class="event upcoming">
-        <div class="event-left"><span class="badge event">Event</span><strong>Wavebound Voyage</strong></div>
-        <div class="event-right"><div class="timing">Estimated</div><div class="progress"><div class="bar upcoming"></div></div></div>
-      </div>
-    </div>
-    <div class="week">
-      <h2>In 3 Weeks <span>\u00b7 {week4}</span></h2>
-      <div class="event upcoming">
-        <div class="event-left"><span class="badge event">Event</span><strong>More events</strong></div>
-        <div class="event-right"><div class="timing">Check in-game</div><div class="progress"><div class="bar upcoming"></div></div></div>
-      </div>
-    </div>
+  <div class="list">
+    <h2>Events & Packs</h2>
+    {render_items(items)}
   </div>
 
   <div class="timeline">
@@ -456,19 +421,6 @@ def main():
     Data last updated: {timestamp} (all times UTC)
   </div>
 </div>
-
-<script>
-function toggleMore() {{
-  const el = document.getElementById('moreWeeks');
-  const btn = document.querySelector('.toggle-btn');
-  el.classList.toggle('show');
-  if (el.classList.contains('show')) {{
-    btn.textContent = 'Hide further weeks';
-  }} else {{
-    btn.textContent = 'Show further weeks';
-  }}
-}}
-</script>
 </body>
 </html>'''
 
