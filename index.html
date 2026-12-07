@@ -76,40 +76,24 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 0;
+    padding: 0.8rem 0;
     border-bottom: 1px solid #1a1a1a;
     font-size: 0.95rem;
   }
   .event:last-child { border-bottom: none; }
-  .event-left { display: flex; align-items: center; gap: 0.4rem; }
-  .event-right { text-align: right; min-width: 150px; }
+  .event-left { display: flex; align-items: center; gap: 0.5rem; }
+  .event-right { text-align: right; }
   .timing {
-    font-size: 0.82rem;
-    margin-bottom: 4px;
+    font-size: 0.85rem;
     font-weight: 500;
+    white-space: nowrap;
   }
-  .timing.red { color: #f87171; }
-  .timing.orange { color: #fb923c; }
-  .timing.blue { color: #60a5fa; }
-  .timing.green { color: #4ade80; }
-  .timing.teal { color: #2dd4bf; }
-  .timing.gray { color: #9ca3af; }
-  .progress {
-    height: 3px;
-    background: #222;
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .bar {
-    height: 100%;
-    border-radius: 2px;
-  }
-  .bar.red { background: #ef4444; width: 90%; }
-  .bar.orange { background: #f97316; width: 65%; }
-  .bar.blue { background: #3b82f6; width: 50%; }
-  .bar.green { background: #22c55e; width: 30%; }
-  .bar.teal { background: #14b8a6; width: 20%; }
-  .bar.gray { background: #6b7280; width: 15%; }
+  .event.urgent .timing { color: #f87171; }
+  .event.soon .timing { color: #fb923c; }
+  .event.running .timing { color: #60a5fa; }
+  .event.starting .timing { color: #4ade80; }
+  .event.soon-start .timing { color: #2dd4bf; }
+  .event.later .timing { color: #9ca3af; }
   .badge {
     display: inline-block;
     font-size: 0.62rem;
@@ -205,60 +189,52 @@
 
   <div class="events-list">
     <h2>Events & Packs</h2>
-    <div class="event ending-soon">
+    <div class="event urgent">
               <div class="event-left"><span class="badge event">Event</span><strong>Kingdom of Power</strong></div>
               <div class="event-right">
-                <div class="timing red">Ends in 7h 17m</div>
-                <div class="progress"><div class="bar red"></div></div>
+                <div class="timing">Ends in 6h 59m</div>
               </div>
             </div>
-<div class="event ending">
+<div class="event running">
               <div class="event-left"><span class="badge event">Event</span><strong>Finder's Fortune</strong></div>
               <div class="event-right">
-                <div class="timing orange">Ends in 1d 7h</div>
-                <div class="progress"><div class="bar orange"></div></div>
+                <div class="timing">Ends in 1d 6h</div>
               </div>
             </div>
-<div class="event ending">
+<div class="event running">
               <div class="event-left"><span class="badge event">Event</span><strong>Armament Competition</strong></div>
               <div class="event-right">
-                <div class="timing orange">Ends in 1d 7h</div>
-                <div class="progress"><div class="bar orange"></div></div>
+                <div class="timing">Ends in 1d 6h</div>
               </div>
             </div>
-<div class="event ending">
+<div class="event running">
               <div class="event-left"><span class="badge pack">Pack</span><strong>Hall of Heroes</strong></div>
               <div class="event-right">
-                <div class="timing orange">Ends in 1d 7h H</div>
-                <div class="progress"><div class="bar orange"></div></div>
+                <div class="timing">Ends in 1d 6h H</div>
               </div>
             </div>
 <div class="event running">
               <div class="event-left"><span class="badge pack">Pack</span><strong>Custom Selection</strong></div>
               <div class="event-right">
-                <div class="timing blue">Ends in 2d 7h</div>
-                <div class="progress"><div class="bar blue"></div></div>
+                <div class="timing">Ends in 2d 6h</div>
               </div>
             </div>
 <div class="event running">
               <div class="event-left"><span class="badge event">Event</span><strong>Merchant Empire</strong></div>
               <div class="event-right">
-                <div class="timing blue">Ends in 5d 11h M</div>
-                <div class="progress"><div class="bar blue"></div></div>
+                <div class="timing">Ends in 5d 10h M</div>
               </div>
             </div>
 <div class="event running">
               <div class="event-left"><span class="badge event">Event</span><strong>Alliance Brawl</strong></div>
               <div class="event-right">
-                <div class="timing blue">Ends in 5d 19h</div>
-                <div class="progress"><div class="bar blue"></div></div>
+                <div class="timing">Ends in 5d 18h</div>
               </div>
             </div>
 <div class="event running">
               <div class="event-left"><span class="badge event">Event</span><strong>Alliance Championship</strong></div>
               <div class="event-right">
-                <div class="timing blue">Ends in 6d 7h</div>
-                <div class="progress"><div class="bar blue"></div></div>
+                <div class="timing">Ends in 6d 6h</div>
               </div>
             </div>
 
@@ -271,85 +247,73 @@
     <div class="event running">
               <div class="event-left"><span class="badge event">Event</span><strong>Swordland Showdown</strong></div>
               <div class="event-right">
-                <div class="timing blue">Ends in 6d 7h</div>
-                <div class="progress"><div class="bar blue"></div></div>
+                <div class="timing">Ends in 6d 6h</div>
               </div>
             </div>
 <div class="event running">
               <div class="event-left"><span class="badge pack">Pack</span><strong>Custom Pet Chest</strong></div>
               <div class="event-right">
-                <div class="timing blue">Ends in 6d 7h</div>
-                <div class="progress"><div class="bar blue"></div></div>
+                <div class="timing">Ends in 6d 6h</div>
               </div>
             </div>
 <div class="event running">
               <div class="event-left"><span class="badge pack">Pack</span><strong>Enhance Gear</strong></div>
               <div class="event-right">
-                <div class="timing blue">Ends in 6d 7h</div>
-                <div class="progress"><div class="bar blue"></div></div>
+                <div class="timing">Ends in 6d 6h</div>
               </div>
             </div>
 <div class="event running">
               <div class="event-left"><span class="badge event">Event</span><strong>Swordland Summit League</strong></div>
               <div class="event-right">
-                <div class="timing blue">Ends in 7d 7h</div>
-                <div class="progress"><div class="bar blue"></div></div>
+                <div class="timing">Ends in 7d 6h</div>
               </div>
             </div>
 <div class="event running">
               <div class="event-left"><span class="badge event">Event</span><strong>Hero Rally</strong></div>
               <div class="event-right">
-                <div class="timing blue">Ends in 13d 7h H</div>
-                <div class="progress"><div class="bar blue"></div></div>
+                <div class="timing">Ends in 13d 6h H</div>
               </div>
             </div>
 <div class="event running">
               <div class="event-left"><span class="badge event">Event</span><strong>Hero Ascension Fund</strong></div>
               <div class="event-right">
-                <div class="timing blue">Ends in 27d 7h H</div>
-                <div class="progress"><div class="bar blue"></div></div>
+                <div class="timing">Ends in 27d 6h H</div>
               </div>
             </div>
-<div class="event starting-soon">
+<div class="event starting">
               <div class="event-left"><span class="badge event">Event</span><strong>Call of the Sovereign</strong></div>
               <div class="event-right">
-                <div class="timing green">Starts in 7h 17m</div>
-                <div class="progress"><div class="bar green"></div></div>
+                <div class="timing">Starts in 6h 59m</div>
               </div>
             </div>
-<div class="event starting-soon">
+<div class="event starting">
               <div class="event-left"><span class="badge event">Event</span><strong>Sanctuary Battle</strong></div>
               <div class="event-right">
-                <div class="timing green">Starts in 7h 17m</div>
-                <div class="progress"><div class="bar green"></div></div>
+                <div class="timing">Starts in 6h 59m</div>
               </div>
             </div>
-<div class="event upcoming">
+<div class="event soon-start">
               <div class="event-left"><span class="badge event">Event</span><strong>Officer Project</strong></div>
               <div class="event-right">
-                <div class="timing teal">Starts in 1d 7h</div>
-                <div class="progress"><div class="bar teal"></div></div>
+                <div class="timing">Starts in 1d 6h</div>
               </div>
             </div>
-<div class="event upcoming">
+<div class="event soon-start">
               <div class="event-left"><span class="badge pack">Pack</span><strong>Master's Collection</strong></div>
               <div class="event-right">
-                <div class="timing teal">Starts in 1d 7h M</div>
-                <div class="progress"><div class="bar teal"></div></div>
+                <div class="timing">Starts in 1d 6h M</div>
               </div>
             </div>
-<div class="event upcoming">
+<div class="event soon-start">
               <div class="event-left"><span class="badge pack">Pack</span><strong>Conqueror Pack</strong></div>
               <div class="event-right">
-                <div class="timing teal">Starts in 2d 7h</div>
-                <div class="progress"><div class="bar teal"></div></div>
+                <div class="timing">Starts in 2d 6h</div>
               </div>
             </div>
-<div class="event upcoming">
+<div class="event later">
               <div class="event-left"><span class="badge event">Event</span><strong>Mystic Divination</strong></div>
               <div class="event-right">
-                <div class="timing teal">Starts in 3d 7h M</div>
-                <div class="progress"><div class="bar teal"></div></div>
+                <div class="timing">Starts in 3d 6h M</div>
               </div>
             </div>
 
@@ -381,7 +345,7 @@
   </div>
 
   <div class="update-note">
-    Data last updated: 07 December 2026, 16:42 UTC (all times UTC)
+    Data last updated: 07 December 2026, 16:59 UTC (all times UTC)
   </div>
 </div>
 
