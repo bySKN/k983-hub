@@ -15,19 +15,22 @@ def setup_driver():
     options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
     return webdriver.Chrome(options=options)
 
-EVENT_NAMES = {
+EVENT_NAMES = [
     "Hero Rally", "Kingdom of Power", "Alliance Championship", "Finder's Fortune",
     "Alliance Brawl", "Merchant Empire", "Swordland Showdown", "Armament Competition",
     "Sanctuary Battle", "Call of the Sovereign", "Mystic Divination", "Wavebound Voyage",
     "Champagne Fair", "Officer Project", "Hero Ascension Fund", "Flamedragon Tyrant",
-    "Flamedragon", "Swordland Summit League", "Viking Vengeance"
-}
+    "Flamedragon Tyrant battle", "Swordland Summit League", "Viking Vengeance",
+    "Cesares Fury", "Champion's Way", "Strongest Governor", "Eternity's Reach",
+    "Golden Glaives", "All Out", "Castle Battle"
+]
 
-PACK_NAMES = {
+PACK_NAMES = [
     "Custom Pet Chest", "Enhance Gear", "Hall of Governors", "Master's Collection",
     "Wishful Emporium", "Hall of Heroes", "Treasure Cove", "Conqueror Pack",
-    "Custom Selection", "Treasure Cove Pack"
-}
+    "Custom Selection", "Treasure Cove Pack", "Governor Stamina", "Custom Forging Set",
+    "Lucky Chip Pack", "City Boost Pack", "Truegold Wonders", "Hope Market"
+]
 
 UNLOCKS = [
     {"name": "Generation 7 Heroes & Pets", "date": datetime(2026, 12, 7, tzinfo=timezone.utc).date()},
@@ -38,9 +41,6 @@ UNLOCKS = [
 ]
 
 def get_type(name):
-    for e in EVENT_NAMES:
-        if e.lower() in name.lower():
-            return "event"
     for p in PACK_NAMES:
         if p.lower() in name.lower():
             return "pack"
@@ -48,31 +48,30 @@ def get_type(name):
 
 def parse_hours(text):
     if not text:
-        return 999
+        return 9999
     text = text.lower()
     hours = 0
-    if "d" in text:
-        m = re.search(r"(\d+)\s*d", text)
-        if m:
-            hours += int(m.group(1)) * 24
-    if "h" in text:
-        m = re.search(r"(\d+)\s*h", text)
-        if m:
-            hours += int(m.group(1))
-    if "m" in text and hours == 0:
-        hours = 1
-    return hours if hours > 0 else 999
+    m = re.search(r"(\d+)\s*d", text)
+    if m:
+        hours += int(m.group(1)) * 24
+    m = re.search(r"(\d+)\s*h", text)
+    if m:
+        hours += int(m.group(1))
+    m = re.search(r"(\d+)\s*m", text)
+    if m and hours == 0:
+        hours = max(1, int(m.group(1)) // 60)
+    return hours if hours > 0 else 9999
 
 def classify(timing):
     t = timing.lower()
     hours = parse_hours(timing)
     if "ends in" in t:
         if hours <= 24:
-            return "ending", "red", 90
+            return "ending", "red", min(95, 70 + (24 - hours) * 1)
         else:
-            return "running", "blue", 60
+            return "running", "blue", max(40, 70 - hours)
     elif "starts in" in t:
-        return "coming", "green", 25
+        return "coming", "green", max(15, 40 - hours // 2)
     return "running", "blue", 50
 
 def extract_timing(context):
@@ -93,26 +92,26 @@ def get_current_unlock(today):
 
 def scrape_events(driver):
     driver.get("https://kingshot.net/calendar?kingdom=983")
-    time.sleep(6)
+    time.sleep(7)
 
     items = []
-
     try:
         body = driver.find_element(By.TAG_NAME, "body").text
         lines = body.split("\n")
-        known = list(EVENT_NAMES | PACK_NAMES)
+        known = EVENT_NAMES + PACK_NAMES
 
         for i, line in enumerate(lines):
             line = line.strip()
-            if not line:
+            if not line or len(line) > 120:
                 continue
             for name in known:
-                if name.lower() in line.lower() and len(line) < 100:
-                    context = " ".join(lines[max(0, i-1):i+5])
+                if name.lower() in line.lower():
+                    context = " ".join(lines[max(0, i-1):i+6])
                     typ = get_type(name)
                     timing = extract_timing(context)
                     status, color, width = classify(timing)
-                    items.append((name, timing, typ, status, color, width))
+                    clean_name = name.replace(" battle", "").strip()
+                    items.append((clean_name, timing, typ, status, color, width))
                     break
 
         seen = set()
@@ -124,14 +123,15 @@ def scrape_events(driver):
 
         def sort_key(item):
             timing = item[1].lower()
+            h = parse_hours(timing)
             if "ends in" in timing:
-                return (0, parse_hours(timing))
+                return (0, h)
             if "starts in" in timing:
-                return (1, parse_hours(timing))
-            return (2, 999)
+                return (1, h)
+            return (2, 9999)
 
         unique_items.sort(key=sort_key)
-        return unique_items[:20]
+        return unique_items[:25]
 
     except Exception as e:
         print("Scraping error:", e)
@@ -143,7 +143,6 @@ def main():
 
     open_date = datetime(2025, 9, 11, tzinfo=timezone.utc)
     day_count = (now.date() - open_date.date()).days + 1
-
     today = now.date()
 
     driver = setup_driver()
@@ -153,18 +152,16 @@ def main():
     finally:
         driver.quit()
 
-    if len(all_events) < 6:
+    if len(all_events) < 5:
         all_events = [
-            ("Alliance Championship", "Ends in 2h", "event", "ending", "red", 90),
-            ("Hero Rally", "Ends in 2h", "event", "ending", "red", 90),
-            ("Kingdom of Power", "Ends in 1d 2h", "event", "running", "blue", 60),
-            ("Finder's Fortune", "Ends in 2d 2h", "event", "running", "blue", 55),
-            ("Alliance Brawl", "Starts in 2h", "event", "coming", "green", 20),
-            ("Merchant Empire", "Starts in 2h", "event", "coming", "green", 20),
-            ("Sanctuary Battle", "Starts in 1d", "event", "coming", "green", 25),
-            ("Mystic Divination", "Starts in 4d", "event", "coming", "green", 30),
-            ("Wavebound Voyage", "Starts in 10d", "event", "coming", "green", 15),
-            ("Flamedragon Tyrant", "Phase active", "event", "running", "blue", 50),
+            ("Kingdom of Power", "Ends in 14h", "event", "ending", "red", 90),
+            ("Armament Competition", "Ends in 1d 14h", "event", "running", "blue", 55),
+            ("Finder's Fortune", "Ends in 1d 14h", "event", "running", "blue", 55),
+            ("Hall of Heroes", "Ends in 1d 14h", "pack", "running", "blue", 55),
+            ("Call of the Sovereign", "Starts in 14h", "event", "coming", "green", 25),
+            ("Sanctuary Battle", "Starts in 14h", "event", "coming", "green", 25),
+            ("Officer Project", "Starts in 1d 14h", "event", "coming", "green", 20),
+            ("Flamedragon Tyrant", "Starts in 12d", "event", "coming", "green", 15),
         ]
 
     current = [e for e in all_events if e[3] in ("running", "ending")]
@@ -178,16 +175,12 @@ def main():
         unlock_text = "Tomorrow"
         unlock_small = next_unlock["name"]
     else:
-        unlock_text = f"In {days_left} days"
+        unlock_text = f"In {days_left}d"
         unlock_small = next_unlock["name"]
 
     gen7_date = datetime(2026, 12, 7, tzinfo=timezone.utc).date()
-    if today >= gen7_date:
-        current_gen = "7"
-        next_gen_text = "Live"
-    else:
-        current_gen = "6"
-        next_gen_text = "Next: Gen 7"
+    current_gen = "7" if today >= gen7_date else "6"
+    next_gen_text = "Live" if current_gen == "7" else "Next: Gen 7"
 
     def render_events(events):
         html = ""
@@ -209,9 +202,8 @@ def main():
             days = (unlock["date"] - today).days
             if days < 0:
                 continue
-            date_str = unlock["date"].strftime("%d %b %Y")
             highlight = " highlight" if unlock == next_unlock else ""
-            days_label = "Available" if days <= 0 else (f"{days}d" if days < 30 else date_str)
+            days_label = "Now" if days <= 0 else (f"{days}d" if days < 60 else unlock["date"].strftime("%d %b"))
             html += f'''<div class="tl-item{highlight}">
               <div><strong>{unlock["name"]}</strong></div>
               <div class="date">{days_label}</div>
@@ -249,7 +241,7 @@ def main():
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     flex-wrap: wrap;
     gap: 1rem;
   }}
@@ -260,26 +252,39 @@ def main():
     line-height: 0.95;
   }}
   header .meta {{ color: var(--muted); font-size: 0.95rem; }}
-  .top-stats {{
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 2rem;
+  .timeline-bar {{
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.8rem;
   }}
-  .stat {{
+  .tl-card {{
     background: var(--card);
     border: 1px solid var(--border);
-    padding: 1rem 1.1rem;
     border-radius: 8px;
+    padding: 0.7rem 0.9rem;
+    min-width: 140px;
+    flex-shrink: 0;
   }}
-  .stat label {{
-    font-size: 0.7rem;
+  .tl-card.active {{
+    border-color: var(--gold);
+    background: #111;
+  }}
+  .tl-card label {{
+    font-size: 0.65rem;
     text-transform: uppercase;
-    letter-spacing: 1.5px;
+    letter-spacing: 1px;
     color: var(--muted);
   }}
-  .stat .big {{ font-size: 1.6rem; font-weight: 400; margin: 0.3rem 0 0.2rem; }}
-  .stat .small {{ font-size: 0.8rem; color: var(--muted); }}
+  .tl-card .val {{
+    font-size: 1.1rem;
+    margin-top: 0.2rem;
+  }}
+  .tl-card .sub {{
+    font-size: 0.75rem;
+    color: var(--muted);
+  }}
   .events-list {{
     background: var(--card);
     border: 1px solid var(--border);
@@ -365,6 +370,36 @@ def main():
     letter-spacing: 0.5px;
   }}
   .toggle-btn:hover {{ color: var(--text); border-color: #444; }}
+  .stats-row {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }}
+  @media (max-width: 600px) {{
+    .stats-row {{ grid-template-columns: 1fr; }}
+  }}
+  .stat-box {{
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }}
+  .stat-box h3 {{
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+  }}
+  .stat-box .big {{
+    font-size: 1.4rem;
+    margin-bottom: 0.2rem;
+  }}
+  .stat-box .small {{
+    font-size: 0.8rem;
+    color: var(--muted);
+  }}
   .timeline {{ margin-top: 1rem; }}
   .timeline h2 {{
     font-size: 0.8rem;
@@ -396,26 +431,31 @@ def main():
     <div class="meta">Day {day_count} \u00b7 Opened 11 Sep 2025</div>
   </header>
 
-  <div class="top-stats">
-    <div class="stat">
+  <div class="timeline-bar">
+    <div class="tl-card">
       <label>Generation</label>
-      <div class="big">{current_gen}</div>
-      <div class="small">{next_gen_text}</div>
+      <div class="val">{current_gen}</div>
+      <div class="sub">{next_gen_text}</div>
     </div>
-    <div class="stat">
-      <label>Truegold</label>
-      <div class="big">TG8</div>
-      <div class="small">War Academy open</div>
-    </div>
-    <div class="stat">
+    <div class="tl-card active">
       <label>Next Unlock</label>
-      <div class="big">{unlock_text}</div>
-      <div class="small">{unlock_small}</div>
+      <div class="val">{unlock_text}</div>
+      <div class="sub">{unlock_small}</div>
     </div>
-    <div class="stat">
-      <label>Unlocks</label>
-      <div class="big">37/44</div>
-      <div class="small">Major milestones</div>
+    <div class="tl-card">
+      <label>Truegold</label>
+      <div class="val">TG8</div>
+      <div class="sub">War Academy</div>
+    </div>
+    <div class="tl-card">
+      <label>KvK</label>
+      <div class="val">11/14 \u00b7 8/14</div>
+      <div class="sub">Prep \u00b7 Castle</div>
+    </div>
+    <div class="tl-card">
+      <label>Transfer</label>
+      <div class="val">Jan 3\u20139</div>
+      <div class="sub">Next window</div>
     </div>
   </div>
 
@@ -427,7 +467,7 @@ def main():
   <button class="toggle-btn" onclick="toggleMore()">Show upcoming events</button>
 
   <div class="more-events" id="moreEvents">
-    <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#888; margin-bottom:1rem;">Upcoming</h2>
+    <h2 style="font-size:0.8rem; text-transform:uppercase; letter-spacing:2px; color:#888; margin-bottom:1rem;">Upcoming (sorted by start)</h2>
     {render_events(future)}
   </div>
 
