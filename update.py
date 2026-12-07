@@ -233,7 +233,7 @@ def main():
     for label, fallback in fallback_dates.items():
         used_date = fallback
         timeline_points.append({
-            "label": {"Alliance Brawl": "Brawl", "Strongest Governor": "Gov", "Castle Battle": "Castle", "Flamedragon Tyrant": "Flame"}.get(label, label.split()[0]),
+            "label": label,
             "sub": used_date.strftime("%d %b"),
             "days": (used_date - today).days,
             "active": label == "Alliance Brawl" and (used_date - today).days == 0
@@ -248,8 +248,6 @@ def main():
         timeline_points.append({"label": "Transfer", "sub": "Jan 3\u20139", "days": transfer_days, "active": False})
 
     timeline_points.sort(key=lambda x: x["days"])
-    # Keep only the 3 most relevant for mobile clarity
-    timeline_points = timeline_points[:3]
 
     def render_events(events, show_bar=True):
         html = ""
@@ -365,18 +363,22 @@ def main():
   .timeline {{
     margin: 1rem auto 1.5rem;
     max-width: 640px;
-    padding: 0 0.3rem;
+    padding: 0 0.5rem;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }}
+  .tl-line {{
+    min-width: max-content;
+    gap: 1.2rem;
   }}
   @media (max-width: 600px) {{
-    .tl-line {{
-      min-width: 280px;
-    }}
     .tl-label {{
-      font-size: 0.65rem;
+      font-size: 0.68rem;
+      max-width: 80px;
+      white-space: normal;
     }}
     .tl-sub {{
-      font-size: 0.7rem;
+      font-size: 0.72rem;
     }}
   }}
   .tl-line {{
