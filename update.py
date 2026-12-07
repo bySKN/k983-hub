@@ -221,7 +221,7 @@ def main():
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kingdom 983</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {{
     --bg: #000000;
@@ -240,29 +240,31 @@ def main():
     padding: 1.5rem 1rem 3rem;
     font-weight: 400;
   }}
-  .wrap {{ max-width: 920px; margin: 0 auto; }}
+  .wrap {{ max-width: 820px; margin: 0 auto; }}
   header {{
-    margin-bottom: 2.2rem;
+    text-align: center;
+    margin-bottom: 2.5rem;
   }}
   header h1 {{
-    font-size: clamp(2.8rem, 7vw, 4.6rem);
-    font-weight: 500;
-    letter-spacing: -1.8px;
-    line-height: 0.92;
-    margin-bottom: 0.6rem;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-weight: 600;
+    letter-spacing: -1.5px;
+    line-height: 0.95;
+    margin-bottom: 0.8rem;
   }}
   .status-bar {{
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem 2rem;
-    font-size: 0.9rem;
+    justify-content: center;
+    gap: 1.2rem 1.8rem;
+    font-size: 0.88rem;
     color: var(--muted);
     align-items: baseline;
   }}
   .status-bar .item {{
     display: flex;
     align-items: baseline;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }}
   .status-bar strong {{
     color: var(--text);
@@ -279,12 +281,13 @@ def main():
     margin-bottom: 1rem;
   }}
   .events-list h2 {{
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 1.8px;
     color: var(--muted);
     margin-bottom: 1rem;
     font-weight: 500;
+    text-align: center;
   }}
   .event {{
     display: flex;
@@ -306,11 +309,11 @@ def main():
   .timing.blue {{ color: #60a5fa; }}
   .timing.green {{ color: #4ade80; }}
   .progress {{
-    height: 3px;
+    height: 4px;
     background: #222;
     border-radius: 2px;
     overflow: hidden;
-    margin-top: 2px;
+    margin-top: 3px;
   }}
   .bar {{
     height: 100%;
@@ -320,7 +323,7 @@ def main():
   .bar.blue {{ background: #3b82f6; }}
   .badge {{
     display: inline-block;
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     font-weight: 600;
     letter-spacing: 0.4px;
     padding: 0.14rem 0.4rem;
@@ -346,7 +349,7 @@ def main():
   .more-events.show {{ display: block; }}
   .toggle-btn {{
     display: {'block' if has_future else 'none'};
-    margin: 0.5rem auto 2rem;
+    margin: 0.6rem auto 2rem;
     background: transparent;
     border: 1px solid var(--border);
     color: var(--muted);
@@ -387,7 +390,7 @@ def main():
   <button class="toggle-btn" onclick="toggleMore()">Show upcoming events</button>
 
   <div class="more-events" id="moreEvents">
-    <h2 style="font-size:0.78rem; text-transform:uppercase; letter-spacing:1.8px; color:#888; margin-bottom:1rem; font-weight:500;">Upcoming</h2>
+    <h2 style="font-size:0.75rem; text-transform:uppercase; letter-spacing:1.8px; color:#888; margin-bottom:1rem; font-weight:500; text-align:center;">Upcoming</h2>
     {render_events(future, show_bar=False)}
   </div>
 
