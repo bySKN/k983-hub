@@ -155,6 +155,7 @@ def scrape_events(driver):
 def main():
     now = datetime.now(timezone.utc)
     timestamp = now.strftime("%d %B %Y, %H:%M UTC")
+    next_update = (now + timedelta(hours=1)).strftime("%H:%M UTC")
     unix_now = int(now.timestamp())
 
     open_date = datetime(2025, 9, 11, tzinfo=timezone.utc)
@@ -581,7 +582,7 @@ def main():
   </div>
 
   <div class="update-note">
-    Last updated {timestamp}
+    Last updated {timestamp} · Next ~{next_update}
   </div>
 </div>
 
