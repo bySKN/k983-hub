@@ -125,10 +125,6 @@ def scrape_events(driver):
                         status, color, width = classify(timing)
                         clean_name = name.replace(" battle", "").strip()
                         items.append((clean_name, timing, typ, status, color, width))
-
-                        date_match = re.search(r"(\d{1,2}\s+[A-Za-z]{3})", context)
-                        if date_match:
-                            date_hints[clean_name] = date_match.group(1)
                         break
         except Exception as e:
             print(f"Error on {url}: {e}")
@@ -224,7 +220,6 @@ def main():
     if days_left > 0:
         timeline_points.append({"label": unlock_name, "sub": unlock_date_str, "days": days_left, "active": False})
 
-    # Prefer scraped date hints when available, fall back to known anchors
     fallback_dates = {
         "Alliance Brawl": datetime(2026, 12, 7, tzinfo=timezone.utc).date(),
         "Strongest Governor": datetime(2026, 12, 14, tzinfo=timezone.utc).date(),
@@ -252,19 +247,21 @@ def main():
     timeline_points.sort(key=lambda x: x["days"])
 
     # Green dot stays on the last event that has already started
-    # until the next one is reached
     started = [p for p in timeline_points if p["days"] <= 0]
     if started:
-        current = max(started, key=lambda x: x["days"])  # closest to today or today
+        current = max(started, key=lambda x: x["days"])
         current["active"] = True
     elif timeline_points:
-        # nothing started yet – highlight the next one
         timeline_points[0]["active"] = True
 
     def render_events(events, show_bar=True):
         html = ""
         for e in events:
-            name, timing, typ, status, color, width, end_ts = e
+            if len(e) == 7:
+                name, timing, typ, status, color, width, end_ts = e
+            else:
+                name, timing, typ, status, color, width = e
+                end_ts = 0
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
             bar_html = f'<div class="progress"><div class="bar {color}" style="width:{width}%"></div></div>' if show_bar and width > 0 else ""
             ts_attr = f' data-end="{end_ts}"' if end_ts > 0 else ""
