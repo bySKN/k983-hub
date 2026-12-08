@@ -185,7 +185,10 @@ def main():
 
     events_with_ts = []
     for e in all_events:
-        name, timing, typ, status, color, width = e
+        if len(e) >= 6:
+            name, timing, typ, status, color, width = e[:6]
+        else:
+            continue
         hours = parse_hours(timing)
         if "ends in" in timing.lower() and hours < 9999:
             end_ts = unix_now + hours * 3600
@@ -257,11 +260,14 @@ def main():
     def render_events(events, show_bar=True):
         html = ""
         for e in events:
-            if len(e) == 7:
-                name, timing, typ, status, color, width, end_ts = e
-            else:
+            # Handle different tuple lengths safely
+            if len(e) >= 7:
+                name, timing, typ, status, color, width, end_ts = e[:7]
+            elif len(e) == 6:
                 name, timing, typ, status, color, width = e
                 end_ts = 0
+            else:
+                continue  # skip malformed
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
             bar_html = f'<div class="progress"><div class="bar {color}" style="width:{width}%"></div></div>' if show_bar and width > 0 else ""
             ts_attr = f' data-end="{end_ts}"' if end_ts > 0 else ""
