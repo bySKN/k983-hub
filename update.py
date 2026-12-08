@@ -269,7 +269,11 @@ def main():
             else:
                 continue  # skip malformed
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
-            bar_html = f'<div class="progress"><div class="bar {color}" style="width:{width}%"></div></div>' if show_bar and width > 0 else ""
+            try:
+                w = int(width) if width else 0
+            except:
+                w = 0
+            bar_html = f'<div class="progress"><div class="bar {color}" style="width:{w}%"></div></div>' if show_bar and w > 0 else ""
             ts_attr = f' data-end="{end_ts}"' if end_ts > 0 else ""
             html += f'''<div class="event {status}">
               <div class="event-left">{badge}<strong>{name}</strong></div>
