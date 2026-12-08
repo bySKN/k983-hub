@@ -104,7 +104,6 @@ def scrape_events(driver):
     ]
     items = []
     known = EVENT_NAMES + PACK_NAMES
-    date_hints = {}
 
     for url in urls:
         try:
@@ -124,7 +123,7 @@ def scrape_events(driver):
                         timing = extract_timing(context)
                         status, color, width = classify(timing)
                         clean_name = name.replace(" battle", "").strip()
-                        items.append((clean_name, timing, typ, status, color, width))
+                        items.append((clean_name, timing, typ, status, color, int(width)))
                         break
         except Exception as e:
             print(f"Error on {url}: {e}")
@@ -187,6 +186,7 @@ def main():
     for e in all_events:
         if len(e) >= 6:
             name, timing, typ, status, color, width = e[:6]
+            width = int(width) if str(width).isdigit() else 0
         else:
             continue
         hours = parse_hours(timing)
@@ -252,22 +252,18 @@ def main():
     # Green dot stays on the last event that has already started
     started = [p for p in timeline_points if p["days"] <= 0]
     if started:
-        current = max(started, key=lambda x: x["days"])
-        current["active"] = True
+        current_active = max(started, key=lambda x: x["days"])
+        current_active["active"] = True
     elif timeline_points:
         timeline_points[0]["active"] = True
 
     def render_events(events, show_bar=True):
         html = ""
         for e in events:
-            # Handle different tuple lengths safely
             if len(e) >= 7:
                 name, timing, typ, status, color, width, end_ts = e[:7]
-            elif len(e) == 6:
-                name, timing, typ, status, color, width = e
-                end_ts = 0
             else:
-                continue  # skip malformed
+                continue
             badge = '<span class="badge event">Event</span>' if typ == "event" else '<span class="badge pack">Pack</span>'
             try:
                 w = int(width) if width else 0
