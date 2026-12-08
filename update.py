@@ -233,11 +233,12 @@ def main():
     }
     for label, fallback in fallback_dates.items():
         used_date = fallback
+        days = (used_date - today).days
         timeline_points.append({
             "label": label,
             "sub": used_date.strftime("%d %b"),
-            "days": (used_date - today).days,
-            "active": label == "Alliance Brawl" and (used_date - today).days == 0
+            "days": days,
+            "active": False
         })
 
     kvk_days = (next_kvk - today).days
@@ -249,6 +250,16 @@ def main():
         timeline_points.append({"label": "Transfer", "sub": "Jan 3\u20139", "days": transfer_days, "active": False})
 
     timeline_points.sort(key=lambda x: x["days"])
+
+    # Green dot stays on the last event that has already started
+    # until the next one is reached
+    started = [p for p in timeline_points if p["days"] <= 0]
+    if started:
+        current = max(started, key=lambda x: x["days"])  # closest to today or today
+        current["active"] = True
+    elif timeline_points:
+        # nothing started yet – highlight the next one
+        timeline_points[0]["active"] = True
 
     def render_events(events, show_bar=True):
         html = ""
