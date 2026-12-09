@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K983 Meta — Gen 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --card: #0f0f0f;
+    --border: #1f1f1f;
+    --text: #ffffff;
+    --muted: #888888;
+    --gold: #c9a227;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 1.2rem 1rem 3rem;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 2rem; }
+  header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .subtitle { color: var(--muted); margin-top: 0.3rem; font-size: 0.95rem; }
+  .nav { text-align: center; margin: 1.5rem 0 2rem; }
+  .nav a {
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 500;
+    border: 1px solid #2a2a2a;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+  }
+  .nav a:hover { background: #111; }
+  section { margin-bottom: 2.5rem; }
+  h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.35rem;
+    margin-bottom: 1rem;
+    color: var(--gold);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .heroes { font-weight: 600; margin-bottom: 0.4rem; }
+  .ratio {
+    display: inline-block;
+    background: #111;
+    border: 1px solid #222;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-left: 0.5rem;
+    color: var(--gold);
+  }
+  .note { color: var(--muted); font-size: 0.88rem; margin-top: 0.6rem; }
+  .ssr-list { font-size: 0.9rem; color: var(--muted); }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 3rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>K983 Meta</h1>
+    <div class="subtitle">Generation 7 · Rally Lead with maxed Widgets</div>
+  </header>
+
+  <div class="nav">
+    <a href="/">← Back to Events</a>
+  </div>
+
+  <section>
+    <h2>Attack</h2>
+    <div class="card">
+      <div class="heroes">Charles · Ava · Yang <span class="ratio">50 / 20 / 30</span></div>
+      <div class="note">Balanced frontline + strong Cavalry and Archer damage. Ava’s Color Storm (+15% Rally Lethality) and Defense Down make her an excellent lead. Charles provides durability if the fight turns defensive. Yang adds Archer pressure.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Defense / Garrison</h2>
+    <div class="card">
+      <div class="heroes">Charles · Sophia · Wee & Woo <span class="ratio">60 / 40 / 0</span></div>
+      <div class="note">Heavy Infantry frontline. Charles is the strongest pure defensive anchor of Gen 7 (Enemy Lethality Down + Defender Health Widget). Sophia and Wee & Woo support with Cavalry and Archer utility without needing a large Archer contingent on pure defense.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Bear</h2>
+    <div class="card">
+      <div class="heroes">Amadeus · Ava · Yang</div>
+      <div class="note">Amadeus remains one of the strongest Bear leads because of his +25% Squad Lethality (Battle Ready) and offensive Rally Widget. Ava’s Defense Down and Yang’s Archer skills amplify damage. Formation is highly individual — optimize based on your own Attack/Lethality stats and the rest of the rally. Archer-heavy ratios (often 5–15 / 10–20 / 70–85) usually perform best.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Joiner (Bear & Rallies)</h2>
+    <div class="card">
+      <div class="heroes">Top picks: Amadeus, Ava, Wee & Woo, Yang</div>
+      <div class="note">First Expedition skill is what matters most for joiners. Amadeus and Ava are elite. Wee & Woo’s Attack + Lethality skill is excellent. Yang is strong when available. Older pure Lethality joiners (Chenko, Yeonwoo) remain competitive if you have them leveled.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>SSR Heroes Considered</h2>
+    <div class="card ssr-list">
+      All SSR / Mythic heroes from Gen 1–7 were evaluated for Expedition skills, Widgets, and role suitability. Strong older options (Amadeus, Petra, Vivian, Yang, etc.) were kept where they still outperform or complement newer heroes. Gear is player-specific; recommendations prioritize maxed Widgets on the Rally Lead and first Expedition skills.
+    </div>
+  </section>
+
+  <footer>
+    Recommendations based on public skill data and community testing.<br>
+    Next full recalculation: 5 days before Generation 8.
+  </footer>
+</div>
+</body>
+</html>
