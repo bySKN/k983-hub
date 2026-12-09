@@ -114,6 +114,20 @@
     font-size: 0.7rem;
     color: var(--muted);
   }
+  .progress {
+    height: 4px;
+    background: #1a1a1a;
+    border-radius: 2px;
+    margin-top: 0.3rem;
+    overflow: hidden;
+  }
+  .progress .bar {
+    height: 100%;
+    border-radius: 2px;
+  }
+  .bar.red { background: #ef4444; }
+  .bar.blue { background: #3b82f6; }
+  .bar.green { background: #4ade80; }
   .section {
     margin: 1.5rem 0;
   }
@@ -190,16 +204,43 @@
   </div>
 
   <div class="section">
-    <h2>Events</h2>
-    <div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Kingdom of Power</span><span class="time">Ends in 6h</span></div>
-    <div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Armament Competition</span><span class="time">Ends in 1d 6h</span></div>
-    <div class="event"><span class="badge" style="color:#c9a227">PACK</span><span class="name">Hall of Heroes</span><span class="time">Ends in 1d 6h</span></div>
-    <div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Call of the Sovereign</span><span class="time">Starts in 6h</span></div>
-    <div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Flamedragon Tyrant</span><span class="time">Starts in 11d</span></div>
+    <h2>Now & Ending Soon</h2>
+    <div class="event">
+      <span class="badge" style="color:#4ade80">EVENT</span>
+      <span class="name">Kingdom of Power</span>
+      <span class="time">Ends in 6h</span>
+    </div>
+    <div class="progress"><div class="bar red" style="width:22%"></div></div>
+    <div class="event">
+      <span class="badge" style="color:#4ade80">EVENT</span>
+      <span class="name">Armament Competition</span>
+      <span class="time">Ends in 1d 6h</span>
+    </div>
+    <div class="progress"><div class="bar blue" style="width:38%"></div></div>
+    <div class="event">
+      <span class="badge" style="color:#c9a227">PACK</span>
+      <span class="name">Hall of Heroes</span>
+      <span class="time">Ends in 1d 6h</span>
+    </div>
+    <div class="progress"><div class="bar blue" style="width:38%"></div></div>
+  </div>
+
+  <div class="section">
+    <h2>Upcoming</h2>
+    <div class="event">
+      <span class="badge" style="color:#4ade80">EVENT</span>
+      <span class="name">Call of the Sovereign</span>
+      <span class="time">Starts in 6h</span>
+    </div>
+    <div class="event">
+      <span class="badge" style="color:#4ade80">EVENT</span>
+      <span class="name">Flamedragon Tyrant</span>
+      <span class="time">Starts in 11d</span>
+    </div>
   </div>
 
   <footer>
-    <a href="meta.html">Meta</a> · Last updated 09 December 2026, 17:45 UTC
+    <a href="meta.html">Meta</a> · Last updated 09 December 2026, 17:48 UTC · Next ~18:48 UTC
   </footer>
 </div>
 </body>
