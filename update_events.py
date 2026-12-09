@@ -1,4 +1,4 @@
-"""Stable event updater for K983 hub. Preserves design and correct colors/bars."""
+"""Stable K983 event updater. Scrapes, sorts by expiry, generates correct bars."""
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
@@ -46,15 +46,13 @@ def scrape_events(driver):
     for url in urls:
         try:
             driver.get(url)
-            time.sleep(5)
+            time.sleep(6)
             body = driver.find_element(By.TAG_NAME, "body").text
-            lines = [l.strip() for l in body.split("\n") if l.strip()]
+            lines = [l.strip() for l in body.split("\n") if l.strip() and len(l.strip()) < 150]
             for i, line in enumerate(lines):
-                if len(line) > 120:
-                    continue
                 for name in known:
                     if name.lower() in line.lower():
-                        context = " ".join(lines[max(0, i-1):i+6])
+                        context = " ".join(lines[max(0, i-1):i+7])
                         ends = re.search(r"Ends in ([0-9dhm\s]+)", context, re.I)
                         starts = re.search(r"Starts in ([0-9dhm\s]+)", context, re.I)
                         if ends:
@@ -66,7 +64,7 @@ def scrape_events(driver):
                         items.append((name, timing, get_type(name)))
                         break
         except Exception as e:
-            print(f"Scrape error on {url}: {e}")
+            print(f"Scrape error: {e}")
 
     seen = set()
     result = []
@@ -74,7 +72,7 @@ def scrape_events(driver):
         if n not in seen:
             seen.add(n)
             result.append((n, t, ty))
-    return result[:30]
+    return result
 
 def parse_hours(timing):
     m_d = re.search(r"(\d+)\s*d", timing, re.I)
@@ -86,13 +84,22 @@ def parse_hours(timing):
 def get_bar_info(timing):
     hours = parse_hours(timing)
     if "Starts" in timing:
-        return "blue", 30
-    if hours <= 12:
-        return "red", max(15, 80 - hours * 4)
-    elif hours <= 48:
-        return "blue", max(25, 60 - hours)
+        return "blue", 25
+    if hours <= 8:
+        return "red", max(12, 70 - hours * 6)
+    elif hours <= 24:
+        return "red", max(20, 55 - hours * 1.5)
+    elif hours <= 72:
+        return "blue", max(30, 50 - hours // 3)
     else:
-        return "green", max(20, 40 - hours // 10)
+        return "green", max(25, 35 - hours // 20)
+
+def sort_key(item):
+    name, timing, typ = item
+    hours = parse_hours(timing)
+    if "Starts" in timing:
+        return (1, hours)
+    return (0, hours)
 
 def main():
     now = datetime.now(timezone.utc)
@@ -104,13 +111,16 @@ def main():
     finally:
         driver.quit()
 
-    if len(events) < 4:
+    if len(events) < 3:
         events = [
             ("Armament Competition", "Ends in 6h", "event"),
             ("Merchant Empire", "Ends in 15h", "event"),
             ("Hall of Heroes", "Ends in 1d 6h", "pack"),
-            ("Call of the Sovereign", "Starts in 6h", "event"),
+            ("Sanctuary Battle", "Ends in 2d 15h", "event"),
+            ("Strongest Governor", "Starts in 5d", "event"),
         ]
+
+    events.sort(key=sort_key)
 
     timeline = [
         ("Alliance Brawl", "07 Dec", True),
@@ -139,7 +149,7 @@ def main():
   <span class="name">{name}</span>
   <span class="time" style="color:{time_color}">{timing}</span>
 </div>
-<div class="progress"><div class="bar {bar_cls}" style="width:{bar_w}%"></div></div>'''
+<div class="progress"><div class="bar {bar_cls}" style="width:{int(bar_w)}%"></div></div>'''
 
         if "Ends" in timing or timing == "Active":
             now_rows += row + "\n"
@@ -167,22 +177,22 @@ header h1 {{ font-family:'Space Grotesk',sans-serif; font-size:clamp(2.6rem,9vw,
 .tile .val {{ font-size:1.05rem; font-weight:500; }}
 .tile .gold {{ color:var(--gold); }}
 .tile a {{ color:var(--gold); text-decoration:none; font-weight:500; }}
-.timeline {{ margin:1.2rem auto 1.8rem; overflow-x:auto; padding:0.8rem 0; }}
-.tl-track {{ display:flex; justify-content:space-between; min-width:520px; position:relative; }}
-.tl-track::before {{ content:''; position:absolute; top:15px; left:25px; right:25px; height:2px; background:#222; }}
-.tl-point {{ text-align:center; min-width:70px; position:relative; z-index:1; }}
+.timeline {{ margin:1.2rem auto 1.8rem; overflow-x:auto; padding:0.8rem 0; -webkit-overflow-scrolling:touch; }}
+.tl-track {{ display:flex; justify-content:space-between; min-width:600px; position:relative; gap:0.4rem; }}
+.tl-track::before {{ content:''; position:absolute; top:15px; left:20px; right:20px; height:2px; background:#222; }}
+.tl-point {{ text-align:center; min-width:80px; position:relative; z-index:1; flex-shrink:0; }}
 .tl-point.active .dot {{ background:#4ade80; box-shadow:0 0 8px #4ade80; }}
 .dot {{ width:12px; height:12px; background:#333; border-radius:50%; margin:0 auto 0.35rem; border:2px solid #000; }}
-.tl-label {{ font-size:0.72rem; font-weight:500; }}
-.tl-sub {{ font-size:0.6rem; color:var(--muted); }}
+.tl-label {{ font-size:0.68rem; font-weight:500; }}
+.tl-sub {{ font-size:0.58rem; color:var(--muted); }}
 .events-list {{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.1rem 1rem; margin-bottom:1rem; }}
 .events-list h2 {{ font-size:0.72rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); margin-bottom:0.8rem; text-align:center; font-weight:500; }}
 .event {{ display:flex; align-items:center; gap:0.6rem; padding:0.45rem 0; }}
-.badge {{ font-size:0.58rem; font-weight:600; width:48px; text-align:center; }}
+.badge {{ font-size:0.58rem; font-weight:600; width:48px; text-align:center; flex-shrink:0; }}
 .name {{ flex:1; font-size:0.88rem; }}
-.time {{ font-size:0.75rem; font-weight:500; }}
-.progress {{ height:3px; background:#1a1a1a; border-radius:2px; margin:0.1rem 0 0.5rem; overflow:hidden; }}
-.progress .bar {{ height:100%; border-radius:2px; }}
+.time {{ font-size:0.75rem; font-weight:500; white-space:nowrap; }}
+.progress {{ height:4px; background:#1a1a1a; border-radius:2px; margin:0.1rem 0 0.5rem; overflow:hidden; }}
+.progress .bar {{ height:100%; border-radius:2px; transition:width 0.3s; }}
 .bar.red {{ background:#ef4444; }}
 .bar.blue {{ background:#3b82f6; }}
 .bar.green {{ background:#4ade80; }}
@@ -224,7 +234,7 @@ footer {{ text-align:center; color:var(--muted); font-size:0.7rem; margin-top:2r
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"Updated {len(events)} events at {timestamp}")
+    print(f"Updated {len(events)} events (sorted) at {timestamp}")
 
 if __name__ == "__main__":
     main()
