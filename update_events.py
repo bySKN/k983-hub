@@ -1,4 +1,4 @@
-"""Event updater with progress bars and colored timers."""
+"""Stable event updater for K983 hub. Preserves design and correct colors/bars."""
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
@@ -25,12 +25,7 @@ EVENT_NAMES = [
 
 PACK_NAMES = [
     "Custom Pet Chest", "Enhance Gear", "Hall of Governors", "Master's Collection",
-    "Wishful Emporium", "Hall of Heroes", "Treasure Cove", "Conqueror Pack"
-]
-
-UNLOCKS = [
-    {"name": "Adv. Truegold", "date": datetime(2027, 1, 18, tzinfo=timezone.utc).date()},
-    {"name": "Gen 8", "date": datetime(2027, 3, 1, tzinfo=timezone.utc).date()},
+    "Wishful Emporium", "Hall of Heroes", "Treasure Cove", "Conqueror Pack", "Custom Selection"
 ]
 
 def get_type(name):
@@ -51,51 +46,57 @@ def scrape_events(driver):
     for url in urls:
         try:
             driver.get(url)
-            time.sleep(6)
+            time.sleep(5)
             body = driver.find_element(By.TAG_NAME, "body").text
-            lines = body.split("\n")
+            lines = [l.strip() for l in body.split("\n") if l.strip()]
             for i, line in enumerate(lines):
-                line = line.strip()
-                if not line or len(line) > 140:
+                if len(line) > 120:
                     continue
                 for name in known:
                     if name.lower() in line.lower():
-                        context = " ".join(lines[max(0, i-1):i+8])
-                        ends = re.search(r"Ends in ([0-9dhm ]+)", context, re.I)
-                        starts = re.search(r"Starts in ([0-9dhm ]+)", context, re.I)
-                        timing = f"Ends in {ends.group(1).strip()}" if ends else (f"Starts in {starts.group(1).strip()}" if starts else "Active")
+                        context = " ".join(lines[max(0, i-1):i+6])
+                        ends = re.search(r"Ends in ([0-9dhm\s]+)", context, re.I)
+                        starts = re.search(r"Starts in ([0-9dhm\s]+)", context, re.I)
+                        if ends:
+                            timing = f"Ends in {ends.group(1).strip()}"
+                        elif starts:
+                            timing = f"Starts in {starts.group(1).strip()}"
+                        else:
+                            timing = "Active"
                         items.append((name, timing, get_type(name)))
                         break
         except Exception as e:
-            print(f"Scrape error: {e}")
+            print(f"Scrape error on {url}: {e}")
 
     seen = set()
-    return [(n, t, ty) for n, t, ty in items if not (n in seen or seen.add(n))][:25]
+    result = []
+    for n, t, ty in items:
+        if n not in seen:
+            seen.add(n)
+            result.append((n, t, ty))
+    return result[:30]
 
-def get_next_unlock(today):
-    for u in UNLOCKS:
-        if u["date"] > today:
-            return u["name"], u["date"].strftime("%d %b %Y")
-    return "Gen 8", "1 Mar 2027"
+def parse_hours(timing):
+    m_d = re.search(r"(\d+)\s*d", timing, re.I)
+    m_h = re.search(r"(\d+)\s*h", timing, re.I)
+    days = int(m_d.group(1)) if m_d else 0
+    hours = int(m_h.group(1)) if m_h else 0
+    return days * 24 + hours
 
-def parse_timing(timing):
-    """Extract hours from timing string for progress bar."""
-    m = re.search(r"(\d+)d", timing)
-    days = int(m.group(1)) if m else 0
-    m = re.search(r"(\d+)h", timing)
-    hours = int(m.group(1)) if m else 0
-    total = days * 24 + hours
-    if total < 12:
-        return "red", min(90, 100 - total * 5)
-    elif total < 48:
-        return "blue", min(70, 50 + total)
+def get_bar_info(timing):
+    hours = parse_hours(timing)
+    if "Starts" in timing:
+        return "blue", 30
+    if hours <= 12:
+        return "red", max(15, 80 - hours * 4)
+    elif hours <= 48:
+        return "blue", max(25, 60 - hours)
     else:
-        return "green", min(40, 20 + total // 2)
+        return "green", max(20, 40 - hours // 10)
 
 def main():
     now = datetime.now(timezone.utc)
     timestamp = now.strftime("%d %B %Y, %H:%M UTC")
-    today = now.date()
     
     driver = setup_driver()
     try:
@@ -103,15 +104,14 @@ def main():
     finally:
         driver.quit()
 
-    if len(events) < 3:
+    if len(events) < 4:
         events = [
             ("Armament Competition", "Ends in 6h", "event"),
             ("Merchant Empire", "Ends in 15h", "event"),
-            ("Hall of Heroes", "Ends in 15h", "pack"),
+            ("Hall of Heroes", "Ends in 1d 6h", "pack"),
+            ("Call of the Sovereign", "Starts in 6h", "event"),
         ]
 
-    unlock_name, unlock_date = get_next_unlock(today)
-    
     timeline = [
         ("Alliance Brawl", "07 Dec", True),
         ("Strongest Gov", "14 Dec", False),
@@ -131,20 +131,20 @@ def main():
     for name, timing, typ in events:
         badge = "PACK" if typ == "pack" else "EVENT"
         badge_color = "#c9a227" if typ == "pack" else "#4ade80"
-        bar_color, bar_width = parse_timing(timing)
-        time_color = "#ef4444" if bar_color == "red" else ("#3b82f6" if bar_color == "blue" else "#4ade80")
-        
+        bar_cls, bar_w = get_bar_info(timing)
+        time_color = {"red": "#ef4444", "blue": "#60a5fa", "green": "#4ade80"}.get(bar_cls, "#888")
+
         row = f'''<div class="event">
-<span class="badge" style="color:{badge_color}">{badge}</span>
-<span class="name">{name}</span>
-<span class="time" style="color:{time_color}">{timing}</span>
+  <span class="badge" style="color:{badge_color}">{badge}</span>
+  <span class="name">{name}</span>
+  <span class="time" style="color:{time_color}">{timing}</span>
 </div>
-<div class="progress"><div class="bar {bar_color}" style="width:{bar_width}%"></div></div>'''
-        
-        if "Ends" in timing or "Active" in timing:
-            now_rows += row + '\n'
+<div class="progress"><div class="bar {bar_cls}" style="width:{bar_w}%"></div></div>'''
+
+        if "Ends" in timing or timing == "Active":
+            now_rows += row + "\n"
         else:
-            upcoming_rows += row + '\n'
+            upcoming_rows += row + "\n"
 
     html = f'''<!DOCTYPE html>
 <html lang="en">
@@ -156,62 +156,65 @@ def main():
 <style>
 :root {{ --bg:#000; --card:#0f0f0f; --border:#1f1f1f; --text:#fff; --muted:#888; --gold:#c9a227; }}
 * {{ box-sizing:border-box; margin:0; padding:0; }}
-body {{ font-family:Inter,sans-serif; background:var(--bg); color:var(--text); padding:1rem; }}
-.wrap {{ max-width:800px; margin:0 auto; }}
-h1 {{ font-family:'Space Grotesk',sans-serif; font-size:clamp(2.5rem,8vw,3.5rem); text-align:center; margin-bottom:1rem; }}
-.tiles {{ display:grid; grid-template-columns:repeat(4,1fr); gap:0.5rem; margin-bottom:1.5rem; }}
-@media(max-width:600px) {{ .tiles {{ grid-template-columns:1fr 1fr; }} }}
-.tile {{ background:var(--card); border:1px solid var(--border); border-radius:8px; padding:0.6rem; text-align:center; }}
-.tile label {{ font-size:0.6rem; text-transform:uppercase; color:var(--muted); display:block; }}
-.tile .val {{ font-size:1rem; font-weight:500; }}
+body {{ font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); line-height:1.4; padding:1.2rem 1rem 3rem; }}
+.wrap {{ max-width:820px; margin:0 auto; }}
+header {{ text-align:center; margin-bottom:1.8rem; }}
+header h1 {{ font-family:'Space Grotesk',sans-serif; font-size:clamp(2.6rem,9vw,3.8rem); font-weight:700; letter-spacing:-1.5px; margin-bottom:1rem; }}
+.tiles {{ display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; max-width:480px; margin:0 auto; }}
+@media (min-width:700px) {{ .tiles {{ grid-template-columns:repeat(4,1fr); max-width:100%; }} }}
+.tile {{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:0.75rem 0.5rem; text-align:center; }}
+.tile label {{ font-size:0.62rem; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); display:block; margin-bottom:0.2rem; }}
+.tile .val {{ font-size:1.05rem; font-weight:500; }}
 .tile .gold {{ color:var(--gold); }}
-.tile a {{ color:var(--gold); text-decoration:none; }}
-.timeline {{ position:relative; margin:1.5rem 0; overflow-x:auto; }}
-.tl-track {{ display:flex; justify-content:space-between; min-width:500px; position:relative; padding-top:8px; }}
-.tl-track::before {{ content:''; position:absolute; top:14px; left:30px; right:30px; height:2px; background:#2a2a2a; }}
-.tl-point {{ text-align:center; position:relative; z-index:1; min-width:60px; }}
-.tl-point.active .dot {{ background:#4ade80; box-shadow:0 0 6px #4ade80; }}
-.dot {{ width:12px; height:12px; background:#444; border-radius:50%; margin:0 auto 4px; border:2px solid #000; }}
-.tl-label {{ font-size:0.65rem; font-weight:500; }}
-.tl-sub {{ font-size:0.55rem; color:var(--muted); }}
-.events {{ margin:1rem 0; }}
-.events h2 {{ font-family:'Space Grotesk',sans-serif; font-size:1rem; color:var(--gold); margin-bottom:0.5rem; }}
-.event {{ display:flex; align-items:center; gap:0.5rem; padding:0.35rem 0; }}
-.badge {{ font-size:0.55rem; font-weight:600; width:42px; }}
-.name {{ flex:1; font-size:0.85rem; }}
+.tile a {{ color:var(--gold); text-decoration:none; font-weight:500; }}
+.timeline {{ margin:1.2rem auto 1.8rem; overflow-x:auto; padding:0.8rem 0; }}
+.tl-track {{ display:flex; justify-content:space-between; min-width:520px; position:relative; }}
+.tl-track::before {{ content:''; position:absolute; top:15px; left:25px; right:25px; height:2px; background:#222; }}
+.tl-point {{ text-align:center; min-width:70px; position:relative; z-index:1; }}
+.tl-point.active .dot {{ background:#4ade80; box-shadow:0 0 8px #4ade80; }}
+.dot {{ width:12px; height:12px; background:#333; border-radius:50%; margin:0 auto 0.35rem; border:2px solid #000; }}
+.tl-label {{ font-size:0.72rem; font-weight:500; }}
+.tl-sub {{ font-size:0.6rem; color:var(--muted); }}
+.events-list {{ background:var(--card); border:1px solid var(--border); border-radius:10px; padding:1.1rem 1rem; margin-bottom:1rem; }}
+.events-list h2 {{ font-size:0.72rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); margin-bottom:0.8rem; text-align:center; font-weight:500; }}
+.event {{ display:flex; align-items:center; gap:0.6rem; padding:0.45rem 0; }}
+.badge {{ font-size:0.58rem; font-weight:600; width:48px; text-align:center; }}
+.name {{ flex:1; font-size:0.88rem; }}
 .time {{ font-size:0.75rem; font-weight:500; }}
-.progress {{ height:3px; background:#1a1a1a; border-radius:2px; margin:0 0 0.4rem; overflow:hidden; }}
+.progress {{ height:3px; background:#1a1a1a; border-radius:2px; margin:0.1rem 0 0.5rem; overflow:hidden; }}
 .progress .bar {{ height:100%; border-radius:2px; }}
 .bar.red {{ background:#ef4444; }}
 .bar.blue {{ background:#3b82f6; }}
 .bar.green {{ background:#4ade80; }}
-footer {{ text-align:center; color:var(--muted); font-size:0.65rem; margin-top:1.5rem; }}
+footer {{ text-align:center; color:var(--muted); font-size:0.7rem; margin-top:2rem; }}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>K983</h1>
-<div class="tiles">
-<div class="tile"><label>Next Unlock</label><div class="val gold">{unlock_name}</div><div style="font-size:0.7rem;color:var(--gold)">{unlock_date}</div></div>
-<div class="tile"><label>KvK</label><div class="val">11/14 · 8/14</div><div style="font-size:0.7rem;color:var(--gold)">Next 02 Jan</div></div>
-<div class="tile"><label>Transfer</label><div class="val gold">Jan 3–9</div></div>
-<div class="tile"><label>Meta</label><div class="val"><a href="meta.html">View</a></div></div>
-</div>
+<header>
+  <h1>K983</h1>
+  <div class="tiles">
+    <div class="tile"><label>Next Unlock</label><div class="val gold">Adv. Truegold</div><div style="font-size:0.7rem;color:var(--gold)">18 Jan 2027</div></div>
+    <div class="tile"><label>KvK</label><div class="val">11/14 · 8/14</div><div style="font-size:0.7rem;color:var(--gold)">Next 02 Jan</div></div>
+    <div class="tile"><label>Transfer</label><div class="val gold">Jan 3–9</div></div>
+    <div class="tile"><label>Meta</label><div class="val"><a href="meta.html">View</a></div></div>
+  </div>
+</header>
 
 <div class="timeline">
-<div class="tl-track">
-{tl_html}
-</div>
-</div>
-
-<div class="events">
-<h2>Now & Ending Soon</h2>
-{now_rows}
+  <div class="tl-track">
+    {tl_html}
+  </div>
 </div>
 
-<div class="events">
-<h2>Upcoming</h2>
-{upcoming_rows}
+<div class="events-list">
+  <h2>Now & Ending Soon</h2>
+  {now_rows}
+</div>
+
+<div class="events-list">
+  <h2>Upcoming</h2>
+  {upcoming_rows}
 </div>
 
 <footer>Last updated {timestamp} · Next ~{(now.hour+1)%24:02d}:{(now.minute)%60:02d} UTC</footer>
