@@ -92,8 +92,11 @@
     font-size: 0.8rem;
     cursor: pointer;
   }
-  .hero-btn.missing { opacity: 0.4; text-decoration: line-through; }
-  .priority { font-size: 0.75rem; color: var(--gold); }
+  .hero-btn.active {
+    background: #1a1a1a;
+    border-color: var(--gold);
+    color: var(--gold);
+  }
 </style>
 </head>
 <body>
@@ -111,27 +114,27 @@
     <h2>Upgrade Priority</h2>
     <div class="card">
       <div class="variant">F2P</div>
-      <div class="heroes">Wee & Woo · Chenko · Amane · Yeonwoo · Amadeus</div>
-      <div class="note">Focus on Roulette heroes and strong Epic joiners first. Amadeus is excellent if you can get him. Avoid heavy investment into pure Defense heroes unless you are the main garrison lead.</div>
+      <div class="heroes">Wee & Woo · Amadeus · Ava</div>
+      <div class="note">Focus on strong Roulette and high-impact heroes you can realistically obtain. Prioritize first Expedition skills on joiners and Widgets on your main Rally Lead.</div>
     </div>
     <div class="card">
       <div class="variant">Spender</div>
-      <div class="heroes">Ava · Charles · Amadeus · Wee & Woo · Petra</div>
-      <div class="note">Ava is the strongest overall Gen 7 upgrade for rallies. Charles for defense. Max Widgets on your main Rally Lead. Petra remains strong as a high-variance alternative.</div>
+      <div class="heroes">Ava · Charles · Amadeus · Wee & Woo</div>
+      <div class="note">Ava is the strongest overall Gen 7 upgrade for rallies. Charles for defense. Max Widgets on your main Rally Lead.</div>
     </div>
   </section>
 
   <section>
-    <h2>Missing Heroes (Gen 7)</h2>
-    <div class="note" style="margin-bottom:0.8rem;">Click a hero to mark it as missing. Recommendations will adjust.</div>
+    <h2>Available Gen 7 Heroes</h2>
+    <div class="note" style="margin-bottom:0.8rem;">Select the Gen 7 heroes you have. Recommendations will adjust.</div>
     <div class="hero-toggle" id="heroToggle">
-      <button class="hero-btn" data-hero="Ava">Ava</button>
-      <button class="hero-btn" data-hero="Charles">Charles</button>
-      <button class="hero-btn" data-hero="Wee & Woo">Wee & Woo</button>
-      <button class="hero-btn" data-hero="Amadeus">Amadeus</button>
+      <button class="hero-btn active" data-hero="Ava">Ava</button>
+      <button class="hero-btn active" data-hero="Charles">Charles</button>
+      <button class="hero-btn active" data-hero="Wee & Woo">Wee & Woo</button>
+      <button class="hero-btn active" data-hero="Amadeus">Amadeus</button>
       <button class="hero-btn" data-hero="Petra">Petra</button>
     </div>
-    <div class="note" id="adjustedNote">All Gen 7 heroes available — using full recommendations.</div>
+    <div class="note" id="adjustedNote">Using recommendations based on selected heroes.</div>
   </section>
 
   <section>
@@ -201,46 +204,36 @@
 </div>
 
 <script>
-const missing = new Set();
+const selected = new Set(['Ava', 'Charles', 'Wee & Woo', 'Amadeus']);
 const buttons = document.querySelectorAll('.hero-btn');
 const note = document.getElementById('adjustedNote');
 
 function update() {
   buttons.forEach(btn => {
     const hero = btn.dataset.hero;
-    btn.classList.toggle('missing', missing.has(hero));
+    btn.classList.toggle('active', selected.has(hero));
   });
 
-  const hasAva = !missing.has('Ava');
-  const hasCharles = !missing.has('Charles');
-  const hasWee = !missing.has('Wee & Woo');
-  const hasAmadeus = !missing.has('Amadeus');
-  const hasPetra = !missing.has('Petra');
+  const hasAva = selected.has('Ava');
+  const hasCharles = selected.has('Charles');
+  const hasWee = selected.has('Wee & Woo');
+  const hasAmadeus = selected.has('Amadeus');
+  const hasPetra = selected.has('Petra');
 
-  // Attack
   document.getElementById('attackStandard').style.display = (hasAva && hasCharles) ? 'block' : 'none';
   document.getElementById('attackBonus').style.display = (hasPetra && hasCharles) ? 'block' : 'none';
-
-  // Defense
   document.getElementById('defenseCard').style.display = (hasCharles && hasWee) ? 'block' : 'none';
-
-  // Bear
   document.getElementById('bearCard').style.display = (hasAmadeus && hasAva) ? 'block' : 'none';
-
-  // Joiner
   document.getElementById('joinerTop').style.display = hasAmadeus ? 'block' : 'none';
 
-  const count = missing.size;
-  note.textContent = count === 0 
-    ? 'All Gen 7 heroes available — using full recommendations.' 
-    : `Missing ${count} hero(s) — recommendations adjusted.`;
+  note.textContent = `Showing recommendations for ${selected.size} selected Gen 7 hero(s).`;
 }
 
 buttons.forEach(btn => {
   btn.addEventListener('click', () => {
     const hero = btn.dataset.hero;
-    if (missing.has(hero)) missing.delete(hero);
-    else missing.add(hero);
+    if (selected.has(hero)) selected.delete(hero);
+    else selected.add(hero);
     update();
   });
 });
