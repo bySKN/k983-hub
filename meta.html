@@ -77,6 +77,23 @@
     font-size: 0.8rem;
     margin-top: 3rem;
   }
+  .hero-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .hero-btn {
+    background: #111;
+    border: 1px solid #333;
+    color: var(--text);
+    padding: 0.35rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .hero-btn.missing { opacity: 0.4; text-decoration: line-through; }
+  .priority { font-size: 0.75rem; color: var(--gold); }
 </style>
 </head>
 <body>
@@ -91,13 +108,40 @@
   </div>
 
   <section>
-    <h2>Attack</h2>
+    <h2>Upgrade Priority</h2>
     <div class="card">
+      <div class="variant">F2P</div>
+      <div class="heroes">Wee & Woo · Chenko · Amane · Yeonwoo · Amadeus</div>
+      <div class="note">Focus on Roulette heroes and strong Epic joiners first. Amadeus is excellent if you can get him. Avoid heavy investment into pure Defense heroes unless you are the main garrison lead.</div>
+    </div>
+    <div class="card">
+      <div class="variant">Spender</div>
+      <div class="heroes">Ava · Charles · Amadeus · Wee & Woo · Petra</div>
+      <div class="note">Ava is the strongest overall Gen 7 upgrade for rallies. Charles for defense. Max Widgets on your main Rally Lead. Petra remains strong as a high-variance alternative.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Missing Heroes (Gen 7)</h2>
+    <div class="note" style="margin-bottom:0.8rem;">Click a hero to mark it as missing. Recommendations will adjust.</div>
+    <div class="hero-toggle" id="heroToggle">
+      <button class="hero-btn" data-hero="Ava">Ava</button>
+      <button class="hero-btn" data-hero="Charles">Charles</button>
+      <button class="hero-btn" data-hero="Wee & Woo">Wee & Woo</button>
+      <button class="hero-btn" data-hero="Amadeus">Amadeus</button>
+      <button class="hero-btn" data-hero="Petra">Petra</button>
+    </div>
+    <div class="note" id="adjustedNote">All Gen 7 heroes available — using full recommendations.</div>
+  </section>
+
+  <section>
+    <h2>Attack</h2>
+    <div class="card" id="attackStandard">
       <div class="variant">Standard</div>
       <div class="heroes">Charles · Ava · Yang <span class="ratio">50 / 20 / 30</span></div>
       <div class="note">Reliable and balanced. Ava’s Color Storm (+15% Rally Lethality) + Defense Down is excellent. Charles gives durability, Yang adds Archer pressure.</div>
     </div>
-    <div class="card">
+    <div class="card" id="attackBonus">
       <div class="variant">Bonus / High Variance</div>
       <div class="heroes">Charles · Petra · Yang <span class="ratio">45 / 25 / 30</span></div>
       <div class="note">Petra (Cavalry) instead of Ava. Her Evil Eye (50% chance for +50% enemy Damage Taken) and The Favor (50% Attack) create high ceiling. When the procs hit, this can punish strong opponents. Less consistent than the Ava setup — use when you want the variance upside.</div>
@@ -106,7 +150,7 @@
 
   <section>
     <h2>Defense / Garrison</h2>
-    <div class="card">
+    <div class="card" id="defenseCard">
       <div class="heroes">Charles · Sophia · Wee & Woo <span class="ratio">60 / 40 / 0</span></div>
       <div class="note">Heavy Infantry frontline. Charles is the strongest pure defensive anchor of Gen 7. Sophia and Wee & Woo provide supporting utility.</div>
     </div>
@@ -114,7 +158,7 @@
 
   <section>
     <h2>Bear</h2>
-    <div class="card">
+    <div class="card" id="bearCard">
       <div class="heroes">Amadeus · Ava · Yang</div>
       <div class="note">Amadeus remains one of the strongest Bear leads (+25% Lethality + offensive Rally Widget). Ava and Yang amplify damage. Archer-heavy ratios usually best. Highly individual — adjust to your own Attack/Lethality stats and the rest of the rally.</div>
     </div>
@@ -124,19 +168,19 @@
     <h2>Joiner</h2>
     <div class="note" style="margin-bottom:1rem;">Only the first Expedition skill of the hero in <strong>slot 1</strong> counts. The other two heroes are mainly for troop capacity. Put your strongest available skill in slot 1.</div>
 
-    <div class="card">
+    <div class="card" id="joinerTop">
       <div class="variant">Attack / Bear – Top</div>
       <div class="heroes">Amadeus · Ava · Wee & Woo</div>
       <div class="note">Amadeus in slot 1 (+25% Lethality). Ava and Wee & Woo as strong backups if you need different classes or higher capacity. Use if you have Amadeus.</div>
     </div>
 
-    <div class="card">
+    <div class="card" id="joinerBackup">
       <div class="variant">Attack / Bear – No Amadeus</div>
       <div class="heroes">Chenko · Amane · Yeonwoo</div>
       <div class="note">Chenko in slot 1 (+25% Lethality). Amane (+25% Attack, different stacking) and Yeonwoo as alternatives. Strong Epic-only option that most players have access to.</div>
     </div>
 
-    <div class="card">
+    <div class="card" id="joinerDefense">
       <div class="variant">Defense</div>
       <div class="heroes">Saul · Gordon · Howard</div>
       <div class="note">Saul in slot 1 (Defense + Health). Gordon (+25% Health) and Howard (damage reduction) as strong Epic alternatives. Use when reinforcing structures or holding.</div>
@@ -155,5 +199,53 @@
     Next full recalculation: 5 days before Generation 8.
   </footer>
 </div>
+
+<script>
+const missing = new Set();
+const buttons = document.querySelectorAll('.hero-btn');
+const note = document.getElementById('adjustedNote');
+
+function update() {
+  buttons.forEach(btn => {
+    const hero = btn.dataset.hero;
+    btn.classList.toggle('missing', missing.has(hero));
+  });
+
+  const hasAva = !missing.has('Ava');
+  const hasCharles = !missing.has('Charles');
+  const hasWee = !missing.has('Wee & Woo');
+  const hasAmadeus = !missing.has('Amadeus');
+  const hasPetra = !missing.has('Petra');
+
+  // Attack
+  document.getElementById('attackStandard').style.display = (hasAva && hasCharles) ? 'block' : 'none';
+  document.getElementById('attackBonus').style.display = (hasPetra && hasCharles) ? 'block' : 'none';
+
+  // Defense
+  document.getElementById('defenseCard').style.display = (hasCharles && hasWee) ? 'block' : 'none';
+
+  // Bear
+  document.getElementById('bearCard').style.display = (hasAmadeus && hasAva) ? 'block' : 'none';
+
+  // Joiner
+  document.getElementById('joinerTop').style.display = hasAmadeus ? 'block' : 'none';
+
+  const count = missing.size;
+  note.textContent = count === 0 
+    ? 'All Gen 7 heroes available — using full recommendations.' 
+    : `Missing ${count} hero(s) — recommendations adjusted.`;
+}
+
+buttons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const hero = btn.dataset.hero;
+    if (missing.has(hero)) missing.delete(hero);
+    else missing.add(hero);
+    update();
+  });
+});
+
+update();
+</script>
 </body>
 </html>
