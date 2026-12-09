@@ -69,6 +69,7 @@
     color: var(--gold);
   }
   .note { color: var(--muted); font-size: 0.88rem; margin-top: 0.6rem; }
+  .variant { font-size: 0.8rem; color: var(--gold); font-weight: 500; margin-bottom: 0.3rem; }
   .ssr-list { font-size: 0.9rem; color: var(--muted); }
   footer {
     text-align: center;
@@ -92,8 +93,14 @@
   <section>
     <h2>Attack</h2>
     <div class="card">
+      <div class="variant">Standard</div>
       <div class="heroes">Charles · Ava · Yang <span class="ratio">50 / 20 / 30</span></div>
-      <div class="note">Balanced frontline + strong Cavalry and Archer damage. Ava’s Color Storm (+15% Rally Lethality) and Defense Down make her an excellent lead. Charles provides durability if the fight turns defensive. Yang adds Archer pressure.</div>
+      <div class="note">Reliable and balanced. Ava’s Color Storm (+15% Rally Lethality) + Defense Down is excellent. Charles gives durability, Yang adds Archer pressure.</div>
+    </div>
+    <div class="card">
+      <div class="variant">Bonus / High Variance</div>
+      <div class="heroes">Petra · Ava · Yang <span class="ratio">40 / 25 / 35</span></div>
+      <div class="note">Petra’s Evil Eye (50% chance for +50% enemy Damage Taken) and The Favor (50% Attack) create high ceiling. When the procs hit, this can punish strong opponents. Less consistent than the standard setup — use when you want the variance upside.</div>
     </div>
   </section>
 
@@ -101,7 +108,7 @@
     <h2>Defense / Garrison</h2>
     <div class="card">
       <div class="heroes">Charles · Sophia · Wee & Woo <span class="ratio">60 / 40 / 0</span></div>
-      <div class="note">Heavy Infantry frontline. Charles is the strongest pure defensive anchor of Gen 7 (Enemy Lethality Down + Defender Health Widget). Sophia and Wee & Woo support with Cavalry and Archer utility without needing a large Archer contingent on pure defense.</div>
+      <div class="note">Heavy Infantry frontline. Charles is the strongest pure defensive anchor of Gen 7. Sophia and Wee & Woo provide supporting utility.</div>
     </div>
   </section>
 
@@ -109,22 +116,33 @@
     <h2>Bear</h2>
     <div class="card">
       <div class="heroes">Amadeus · Ava · Yang</div>
-      <div class="note">Amadeus remains one of the strongest Bear leads because of his +25% Squad Lethality (Battle Ready) and offensive Rally Widget. Ava’s Defense Down and Yang’s Archer skills amplify damage. Formation is highly individual — optimize based on your own Attack/Lethality stats and the rest of the rally. Archer-heavy ratios (often 5–15 / 10–20 / 70–85) usually perform best.</div>
+      <div class="note">Amadeus remains one of the strongest Bear leads (+25% Lethality + offensive Rally Widget). Ava and Yang amplify damage. Archer-heavy ratios usually best. Highly individual — adjust to your own Attack/Lethality stats and the rest of the rally.</div>
     </div>
   </section>
 
   <section>
-    <h2>Joiner (Bear & Rallies)</h2>
+    <h2>Joiner</h2>
     <div class="card">
-      <div class="heroes">Top picks: Amadeus, Ava, Wee & Woo, Yang</div>
-      <div class="note">First Expedition skill is what matters most for joiners. Amadeus and Ava are elite. Wee & Woo’s Attack + Lethality skill is excellent. Yang is strong when available. Older pure Lethality joiners (Chenko, Yeonwoo) remain competitive if you have them leveled.</div>
+      <div class="variant">Top (Attack / Bear)</div>
+      <div class="heroes">Amadeus, Ava, Wee & Woo, Yang</div>
+      <div class="note">Fixed or strong first Expedition skills preferred. Amadeus and Ava are elite when available.</div>
+    </div>
+    <div class="card">
+      <div class="variant">Backup (no Amadeus)</div>
+      <div class="heroes">Ava, Wee & Woo, Yang, Chenko / Yeonwoo / Amane</div>
+      <div class="note">Strong older pure Lethality or Attack joiners remain excellent if you have them leveled.</div>
+    </div>
+    <div class="card">
+      <div class="variant">Defense Joiner</div>
+      <div class="heroes">Charles, Sophia, Triton, Alcar, Saul</div>
+      <div class="note">Switch to defensive first skills when reinforcing structures or holding. Charles and older defensive anchors work well here.</div>
     </div>
   </section>
 
   <section>
     <h2>SSR Heroes Considered</h2>
     <div class="card ssr-list">
-      All SSR / Mythic heroes from Gen 1–7 were evaluated for Expedition skills, Widgets, and role suitability. Strong older options (Amadeus, Petra, Vivian, Yang, etc.) were kept where they still outperform or complement newer heroes. Gear is player-specific; recommendations prioritize maxed Widgets on the Rally Lead and first Expedition skills.
+      All SSR / Mythic heroes from Gen 1–7 were evaluated. Recommendations prioritize maxed Widgets on the Rally Lead and the strength of the first Expedition skill. Gear is player-specific.
     </div>
   </section>
 
