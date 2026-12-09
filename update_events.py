@@ -87,14 +87,16 @@ def get_bar_info(timing):
     hours = parse_hours(timing)
     if "Starts" in timing:
         return "blue", 0
-    if hours <= 6:
-        return "red", max(8, 40 - hours * 4)
+    if hours <= 2:
+        return "red", max(6, 10 + hours * 3)
+    elif hours <= 6:
+        return "red", max(15, 12 + hours * 4)
     elif hours <= 24:
-        return "red", max(15, 50 - hours * 1.2)
+        return "red", max(25, 20 + hours * 1.5)
     elif hours <= 48:
-        return "blue", max(25, 55 - hours * 0.5)
+        return "blue", max(40, 35 + hours * 0.4)
     else:
-        return "green", max(30, 45 - hours // 10)
+        return "green", max(55, 50 + min(25, hours // 10))
 
 def sort_key(item):
     name, timing, typ = item
@@ -259,10 +261,11 @@ function updateCountdowns() {{
     timeEl.textContent = txt.trim();
     const hoursLeft = remaining / 3600;
     let color = '#4ade80';
-    let width = 40;
-    if (hoursLeft <= 6) {{ color = '#ef4444'; width = Math.max(8, 40 - hoursLeft * 4); }}
-    else if (hoursLeft <= 24) {{ color = '#ef4444'; width = Math.max(15, 50 - hoursLeft * 1.2); }}
-    else if (hoursLeft <= 48) {{ color = '#60a5fa'; width = Math.max(25, 55 - hoursLeft * 0.5); }}
+    let width = 60;
+    if (hoursLeft <= 2) {{ color = '#ef4444'; width = Math.max(6, 10 + hoursLeft * 3); }}
+    else if (hoursLeft <= 6) {{ color = '#ef4444'; width = Math.max(15, 12 + hoursLeft * 4); }}
+    else if (hoursLeft <= 24) {{ color = '#ef4444'; width = Math.max(25, 20 + hoursLeft * 1.5); }}
+    else if (hoursLeft <= 48) {{ color = '#60a5fa'; width = Math.max(40, 35 + hoursLeft * 0.4); }}
     timeEl.style.color = color;
     if (bar) {{
       bar.style.width = Math.round(width) + '%';
