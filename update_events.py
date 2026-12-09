@@ -1,4 +1,4 @@
-"""Stable K983 event updater. Scrapes, sorts by expiry, generates correct bars."""
+"""K983 updater with live countdowns, correct sorting and bars."""
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
@@ -52,7 +52,7 @@ def scrape_events(driver):
             for i, line in enumerate(lines):
                 for name in known:
                     if name.lower() in line.lower():
-                        context = " ".join(lines[max(0, i-1):i+7])
+                        context = " ".join(lines[max(0, i-1):i+8])
                         ends = re.search(r"Ends in ([0-9dhm\s]+)", context, re.I)
                         starts = re.search(r"Starts in ([0-9dhm\s]+)", context, re.I)
                         if ends:
@@ -60,7 +60,7 @@ def scrape_events(driver):
                         elif starts:
                             timing = f"Starts in {starts.group(1).strip()}"
                         else:
-                            timing = "Active"
+                            continue
                         items.append((name, timing, get_type(name)))
                         break
         except Exception as e:
@@ -77,22 +77,24 @@ def scrape_events(driver):
 def parse_hours(timing):
     m_d = re.search(r"(\d+)\s*d", timing, re.I)
     m_h = re.search(r"(\d+)\s*h", timing, re.I)
+    m_m = re.search(r"(\d+)\s*m", timing, re.I)
     days = int(m_d.group(1)) if m_d else 0
     hours = int(m_h.group(1)) if m_h else 0
-    return days * 24 + hours
+    mins = int(m_m.group(1)) if m_m else 0
+    return days * 24 + hours + mins / 60
 
 def get_bar_info(timing):
     hours = parse_hours(timing)
     if "Starts" in timing:
-        return "blue", 25
-    if hours <= 8:
-        return "red", max(12, 70 - hours * 6)
+        return "blue", 0
+    if hours <= 6:
+        return "red", max(8, 40 - hours * 4)
     elif hours <= 24:
-        return "red", max(20, 55 - hours * 1.5)
-    elif hours <= 72:
-        return "blue", max(30, 50 - hours // 3)
+        return "red", max(15, 50 - hours * 1.2)
+    elif hours <= 48:
+        return "blue", max(25, 55 - hours * 0.5)
     else:
-        return "green", max(25, 35 - hours // 20)
+        return "green", max(30, 45 - hours // 10)
 
 def sort_key(item):
     name, timing, typ = item
@@ -116,7 +118,6 @@ def main():
             ("Armament Competition", "Ends in 6h", "event"),
             ("Merchant Empire", "Ends in 15h", "event"),
             ("Hall of Heroes", "Ends in 1d 6h", "pack"),
-            ("Sanctuary Battle", "Ends in 2d 15h", "event"),
             ("Strongest Governor", "Starts in 5d", "event"),
         ]
 
@@ -142,18 +143,23 @@ def main():
         badge = "PACK" if typ == "pack" else "EVENT"
         badge_color = "#c9a227" if typ == "pack" else "#4ade80"
         bar_cls, bar_w = get_bar_info(timing)
-        time_color = {"red": "#ef4444", "blue": "#60a5fa", "green": "#4ade80"}.get(bar_cls, "#888")
+        hours = parse_hours(timing)
+        end_ts = int(now.timestamp() + hours * 3600) if "Ends" in timing else 0
 
-        row = f'''<div class="event">
+        if "Ends" in timing:
+            row = f'''<div class="event" data-end="{end_ts}" data-bar="{bar_cls}">
   <span class="badge" style="color:{badge_color}">{badge}</span>
   <span class="name">{name}</span>
-  <span class="time" style="color:{time_color}">{timing}</span>
+  <span class="time countdown" style="color:#ef4444">{timing}</span>
 </div>
 <div class="progress"><div class="bar {bar_cls}" style="width:{int(bar_w)}%"></div></div>'''
-
-        if "Ends" in timing or timing == "Active":
             now_rows += row + "\n"
         else:
+            row = f'''<div class="event">
+  <span class="badge" style="color:{badge_color}">{badge}</span>
+  <span class="name">{name}</span>
+  <span class="time" style="color:#60a5fa">{timing}</span>
+</div>'''
             upcoming_rows += row + "\n"
 
     html = f'''<!DOCTYPE html>
@@ -229,12 +235,50 @@ footer {{ text-align:center; color:var(--muted); font-size:0.7rem; margin-top:2r
 
 <footer>Last updated {timestamp} · Next ~{(now.hour+1)%24:02d}:{(now.minute)%60:02d} UTC</footer>
 </div>
+<script>
+function updateCountdowns() {{
+  const now = Math.floor(Date.now() / 1000);
+  document.querySelectorAll('.event[data-end]').forEach(el => {{
+    const end = parseInt(el.dataset.end);
+    const remaining = end - now;
+    const timeEl = el.querySelector('.countdown');
+    const bar = el.nextElementSibling?.querySelector('.bar');
+    if (remaining <= 0) {{
+      timeEl.textContent = 'Ended';
+      timeEl.style.color = '#666';
+      if (bar) bar.style.width = '0%';
+      return;
+    }}
+    const h = Math.floor(remaining / 3600);
+    const m = Math.floor((remaining % 3600) / 60);
+    const d = Math.floor(h / 24);
+    let txt = 'Ends in ';
+    if (d > 0) txt += d + 'd ';
+    if (h % 24 > 0 || d === 0) txt += (h % 24) + 'h ';
+    if (m > 0 && d === 0) txt += m + 'm';
+    timeEl.textContent = txt.trim();
+    const hoursLeft = remaining / 3600;
+    let color = '#4ade80';
+    let width = 40;
+    if (hoursLeft <= 6) {{ color = '#ef4444'; width = Math.max(8, 40 - hoursLeft * 4); }}
+    else if (hoursLeft <= 24) {{ color = '#ef4444'; width = Math.max(15, 50 - hoursLeft * 1.2); }}
+    else if (hoursLeft <= 48) {{ color = '#60a5fa'; width = Math.max(25, 55 - hoursLeft * 0.5); }}
+    timeEl.style.color = color;
+    if (bar) {{
+      bar.style.width = Math.round(width) + '%';
+      bar.className = 'bar ' + (hoursLeft <= 24 ? 'red' : hoursLeft <= 48 ? 'blue' : 'green');
+    }}
+  }});
+}}
+updateCountdowns();
+setInterval(updateCountdowns, 60000);
+</script>
 </body>
 </html>'''
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"Updated {len(events)} events (sorted) at {timestamp}")
+    print(f"Updated {len(events)} events (sorted, with countdown) at {timestamp}")
 
 if __name__ == "__main__":
     main()
