@@ -21,11 +21,12 @@ header h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(2.8rem,10vw,
 .tile .val.gold { color:var(--gold); }
 .tile .sub { font-size:0.75rem; color:var(--gold); font-weight:500; margin-top:0.2rem; }
 .tile a { color:var(--gold); text-decoration:none; font-weight:500; }
-.timeline { margin:1rem auto 1.5rem; max-width:720px; overflow-x:auto; padding-bottom:0.5rem; }
-.tl-line { display:flex; justify-content:space-between; align-items:flex-start; gap:0.8rem; min-width:max-content; padding:0.5rem 0; }
-.tl-point { text-align:center; min-width:80px; }
-.tl-point.active .tl-dot { background:#4ade80; }
-.tl-dot { width:10px; height:10px; background:#333; border-radius:50%; margin:0 auto 0.4rem; }
+.timeline { margin:1rem auto 1.5rem; max-width:720px; overflow-x:auto; padding:1rem 0 0.5rem; position:relative; }
+.tl-line { display:flex; justify-content:space-between; align-items:flex-start; gap:0.8rem; min-width:max-content; padding:0.5rem 0; position:relative; }
+.tl-line::before { content:''; position:absolute; top:15px; left:40px; right:40px; height:2px; background:#222; z-index:0; }
+.tl-point { text-align:center; min-width:80px; position:relative; z-index:1; }
+.tl-point.active .tl-dot { background:#4ade80; box-shadow:0 0 8px #4ade80; }
+.tl-dot { width:12px; height:12px; background:#333; border-radius:50%; margin:0 auto 0.4rem; border:2px solid #000; }
 .tl-label { font-size:0.75rem; font-weight:500; }
 .tl-sub { font-size:0.65rem; color:var(--muted); }
 .progress { height:4px; background:#1a1a1a; border-radius:2px; margin-top:0.3rem; overflow:hidden; }
@@ -107,7 +108,7 @@ a { color:var(--gold); text-decoration:none; }
 <div class="event"><span class="badge" style="color:#c9a227">PACK</span><span class="name">Hall of Governors</span><span class="time">Starts in 8d</span></div>
 </div>
 
-<footer>Last updated 09 December 2026, 17:58 UTC · Next ~18:58 UTC</footer>
+<footer>Last updated 09 December 2026, 18:10 UTC · Next ~19:10 UTC</footer>
 </div>
 </body>
 </html>
