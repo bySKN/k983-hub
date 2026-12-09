@@ -19,7 +19,15 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          filter: blob:none
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: protocol.version
+          GIT_CONFIG_VALUE_0: 2
+
+      - name: Force SHA-256
+        run: |
+          git config --global protocol.version 2
+          git config --global fetch.negotiationAlgorithm noop
 
       - name: Setup Python
         uses: actions/setup-python@v5
