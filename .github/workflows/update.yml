@@ -15,16 +15,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Fix object format
-        run: |
-          git config core.repositoryformatversion 1
-          git config extensions.objectFormat sha256 || true
-
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
@@ -33,7 +23,12 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install selenium
+          pip install selenium requests
+
+      - name: Download scripts
+        run: |
+          curl -sL https://raw.githubusercontent.com/bySKN/k983-hub/main/update_events.py -o update_events.py
+          curl -sL https://raw.githubusercontent.com/bySKN/k983-hub/main/update_meta.py -o update_meta.py
 
       - name: Update events
         run: python update_events.py
@@ -41,14 +36,33 @@ jobs:
       - name: Update meta forecast
         run: python update_meta.py
 
-      - name: Commit and push if changed
+      - name: Push via API
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html meta.html
-          if git diff --staged --quiet; then
-            echo "No changes"
-          else
-            git commit -m "Auto-update [$(date -u +'%Y-%m-%d %H:%M UTC')]"
-            git push
-          fi
+          python3 << 'PY'
+          import os, base64, requests
+          token = os.environ["GH_TOKEN"]
+          headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+          base = "https://api.github.com/repos/bySKN/k983-hub/contents"
+
+          def push(path, content):
+              r = requests.get(f"{base}/{path}", headers=headers)
+              sha = r.json().get("sha") if r.status_code == 200 else None
+              data = {
+                  "message": f"Auto-update {path}",
+                  "content": base64.b64encode(content.encode()).decode(),
+                  "branch": "main"
+              }
+              if sha:
+                  data["sha"] = sha
+              r = requests.put(f"{base}/{path}", headers=headers, json=data)
+              print(f"{path}: {r.status_code}")
+
+          if os.path.exists("index.html"):
+              with open("index.html") as f:
+                  push("index.html", f.read())
+          if os.path.exists("meta.html"):
+              with open("meta.html") as f:
+                  push("meta.html", f.read())
+          PY
