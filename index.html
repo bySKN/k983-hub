@@ -74,7 +74,75 @@
     color: var(--gold);
     margin-top: 0.2rem;
   }
-  /* Restored design - full content follows */
+  .timeline {
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+  }
+  .timeline-inner {
+    display: flex;
+    gap: 1.5rem;
+    min-width: max-content;
+    padding: 0.5rem 0;
+  }
+  .tl-item {
+    text-align: center;
+    min-width: 100px;
+  }
+  .tl-item .dot {
+    width: 10px;
+    height: 10px;
+    background: #333;
+    border-radius: 50%;
+    margin: 0 auto 0.4rem;
+  }
+  .tl-item.active .dot {
+    background: #4ade80;
+  }
+  .tl-item .name {
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  .tl-item .date {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .section {
+    margin: 1.5rem 0;
+  }
+  .section h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.8rem;
+    color: var(--gold);
+  }
+  .event {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .event .badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    width: 50px;
+    text-align: center;
+  }
+  .event .name {
+    flex: 1;
+  }
+  .event .time {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-top: 2.5rem;
+  }
+  a { color: var(--gold); text-decoration: none; }
 </style>
 </head>
 <body>
@@ -104,9 +172,44 @@
       </div>
     </div>
   </header>
-  <p style="text-align:center;color:#888;margin:2rem 0;">Original design restored. Content will be updated by the scraper.</p>
-  <footer style="text-align:center;color:#888;font-size:0.75rem;margin-top:3rem;">
-    <a href="meta.html" style="color:#c9a227;">Meta</a>
+
+  <div class="timeline">
+    <div class="timeline-inner">
+      <div class="tl-item active">
+        <div class="dot"></div>
+        <div class="name">Alliance Brawl</div>
+        <div class="date">7 Dec</div>
+      </div>
+      <div class="tl-item">
+        <div class="dot"></div>
+        <div class="name">Strongest Gov</div>
+        <div class="date">14 Dec</div>
+      </div>
+      <div class="tl-item">
+        <div class="dot"></div>
+        <div class="name">Castle Battle</div>
+        <div class="date">19 Dec</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Running</h2>
+    <div class="event">
+      <span class="badge" style="color:#4ade80">EVENT</span>
+      <span class="name">Kingdom of Power</span>
+      <span class="time">Ends in 6h</span>
+    </div>
+    <div class="event">
+      <span class="badge" style="color:#4ade80">EVENT</span>
+      <span class="name">Armament Competition</span>
+      <span class="time">Ends in 1d 6h</span>
+    </div>
+  </div>
+
+  <footer>
+    Last updated 09 December 2026, 17:00 UTC<br>
+    <a href="meta.html">Meta</a>
   </footer>
 </div>
 </body>
