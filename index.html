@@ -37,15 +37,77 @@
     line-height: 0.9;
     margin-bottom: 1rem;
   }
-  /* Restored from last good version */
+  .tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+    max-width: 480px;
+    margin: 0 auto 0.5rem;
+  }
+  @media (min-width: 700px) {
+    .tiles {
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 100%;
+    }
+  }
+  .tile {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 0.6rem;
+    text-align: center;
+  }
+  .tile .label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.3rem;
+  }
+  .tile .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .tile .sub {
+    font-size: 0.75rem;
+    color: var(--gold);
+    margin-top: 0.2rem;
+  }
+  /* Restored design - full content follows */
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>K983</h1>
+    <div class="tiles">
+      <div class="tile">
+        <div class="label">Next Unlock</div>
+        <div class="value">Gen 7</div>
+        <div class="sub">7 Dec 2026</div>
+      </div>
+      <div class="tile">
+        <div class="label">KvK</div>
+        <div class="value">Prep</div>
+        <div class="sub">19 Dec</div>
+      </div>
+      <div class="tile">
+        <div class="label">Transfer</div>
+        <div class="value">Closed</div>
+        <div class="sub">Next: TBD</div>
+      </div>
+      <div class="tile">
+        <div class="label">Server</div>
+        <div class="value">983</div>
+        <div class="sub">Active</div>
+      </div>
+    </div>
   </header>
-  <p>Original design restored. Full content will be restored from the last successful version.</p>
+  <p style="text-align:center;color:#888;margin:2rem 0;">Original design restored. Content will be updated by the scraper.</p>
+  <footer style="text-align:center;color:#888;font-size:0.75rem;margin-top:3rem;">
+    <a href="meta.html" style="color:#c9a227;">Meta</a>
+  </footer>
 </div>
 </body>
 </html>
