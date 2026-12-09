@@ -34,6 +34,9 @@ jobs:
       - name: Run update script
         run: python update.py
 
+      - name: Update meta forecast view
+        run: python update_meta.py
+
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
