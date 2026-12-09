@@ -116,7 +116,7 @@
   <div class="forecast">
     <strong>Forecast:</strong> Generation 8 (Luna · Liz · Diego) is already live on some kingdoms.  
     A full recalculation of this page will be prepared approximately 5 days before the unlock on Kingdom 983.
-    <button class="forecast-btn" onclick="document.getElementById('gen8').style.display='block'; this.style.display='none';">Show Gen 8 Preview</button>
+    <button class="forecast-btn" id="forecastBtn" onclick="toggleGen8()">Show Gen 8 Preview</button>
   </div>
 
   <section id="gen8">
@@ -124,7 +124,7 @@
     <div class="card">
       <div class="variant">F2P Priority</div>
       <div class="heroes">Diego → Luna</div>
-      <div class="note">Diego is the Hero Roulette hero and the most accessible Gen 8 target. Luna is the strongest offensive / Bear option (Driving Light +25% Squad Attack, good Archer damage). Liz is mainly for dedicated garrison players.</div>
+      <div class="note">Diego is the Hero Roulette hero and the most accessible Gen 8 target. Luna is the strongest offensive / Bear option (Driving Light +25% Squad Attack). Liz is mainly for dedicated garrison players.</div>
     </div>
     <div class="card">
       <div class="variant">Spender Priority</div>
@@ -132,9 +132,9 @@
       <div class="note">Luna is the highest-impact offensive upgrade (Bear + Rallies). Diego for Infantry flexibility. Liz only if you actively lead garrisons.</div>
     </div>
     <div class="card">
-      <div class="variant">Bear / Attack Outlook</div>
-      <div class="heroes">Luna · Ava · Yang / Diego</div>
-      <div class="note">Luna is expected to be a strong Bear joiner and potential rally lead. Many players keep Ava and Yang until Luna is sufficiently starred. Diego is useful as an Infantry option but not a primary Bear lead.</div>
+      <div class="variant">Bear Outlook</div>
+      <div class="heroes">Luna · Ava · Amadeus / Diego</div>
+      <div class="note">Luna (Archer) as lead or strong joiner. Ava (Cavalry) and Amadeus or Diego (Infantry) fill the other classes. One class per formation. Many players keep Ava until Luna is sufficiently starred.</div>
     </div>
   </section>
 
@@ -231,5 +231,19 @@
     Next full recalculation: 5 days before Generation 8.
   </footer>
 </div>
+
+<script>
+function toggleGen8() {
+  const el = document.getElementById('gen8');
+  const btn = document.getElementById('forecastBtn');
+  if (el.style.display === 'none' || el.style.display === '') {
+    el.style.display = 'block';
+    btn.textContent = 'Hide Gen 8 Preview';
+  } else {
+    el.style.display = 'none';
+    btn.textContent = 'Show Gen 8 Preview';
+  }
+}
+</script>
 </body>
 </html>
