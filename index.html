@@ -31,7 +31,12 @@ h1 { font-family:'Space Grotesk',sans-serif; font-size:clamp(2.5rem,8vw,3.5rem);
 .event { display:flex; align-items:center; gap:0.5rem; padding:0.35rem 0; }
 .badge { font-size:0.55rem; font-weight:600; width:42px; }
 .name { flex:1; font-size:0.85rem; }
-.time { color:var(--muted); font-size:0.75rem; }
+.time { font-size:0.75rem; font-weight:500; }
+.progress { height:3px; background:#1a1a1a; border-radius:2px; margin:0 0 0.4rem; overflow:hidden; }
+.progress .bar { height:100%; border-radius:2px; }
+.bar.red { background:#ef4444; }
+.bar.blue { background:#3b82f6; }
+.bar.green { background:#4ade80; }
 footer { text-align:center; color:var(--muted); font-size:0.65rem; margin-top:1.5rem; }
 </style>
 </head>
@@ -53,38 +58,153 @@ footer { text-align:center; color:var(--muted); font-size:0.65rem; margin-top:1.
 
 <div class="events">
 <h2>Now & Ending Soon</h2>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Hero Rally</span><span class="time">Ends in 11d 2h H</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Hero Ascension Fund</span><span class="time">Ends in 25d 2h H</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Merchant Empire</span><span class="time">Ends in 3d 6h M</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Alliance Brawl</span><span class="time">Ends in 3d 14h</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Alliance Championship</span><span class="time">Ends in 4d 2h</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Swordland Showdown</span><span class="time">Ends in 4d 2h</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Call of the Sovereign</span><span class="time">Ends in 1d 2h</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Sanctuary Battle</span><span class="time">Ends in 2d 2h</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Officer Project</span><span class="time">Ends in 1d 2h</span></div>
-<div class="event"><span class="badge" style="color:#c9a227">PACK</span><span class="name">Custom Pet Chest</span><span class="time">Ends in 4d 2h</span></div>
-<div class="event"><span class="badge" style="color:#c9a227">PACK</span><span class="name">Enhance Gear</span><span class="time">Ends in 4d 2h</span></div>
-<div class="event"><span class="badge" style="color:#c9a227">PACK</span><span class="name">Master's Collection</span><span class="time">Ends in 1d 2h M</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Kingdom of Power</span><span class="time">Active</span></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Hero Rally</span>
+<span class="time" style="color:#4ade80">Ends in 11d 2h H</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Hero Ascension Fund</span>
+<span class="time" style="color:#4ade80">Ends in 25d 2h H</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Merchant Empire</span>
+<span class="time" style="color:#4ade80">Ends in 3d 6h M</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Alliance Brawl</span>
+<span class="time" style="color:#4ade80">Ends in 3d 14h</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Alliance Championship</span>
+<span class="time" style="color:#4ade80">Ends in 4d 2h</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Swordland Showdown</span>
+<span class="time" style="color:#4ade80">Ends in 4d 2h</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Call of the Sovereign</span>
+<span class="time" style="color:#3b82f6">Ends in 1d 2h</span>
+</div>
+<div class="progress"><div class="bar blue" style="width:70%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Sanctuary Battle</span>
+<span class="time" style="color:#4ade80">Ends in 2d 2h</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Officer Project</span>
+<span class="time" style="color:#3b82f6">Ends in 1d 2h</span>
+</div>
+<div class="progress"><div class="bar blue" style="width:70%"></div></div>
+<div class="event">
+<span class="badge" style="color:#c9a227">PACK</span>
+<span class="name">Custom Pet Chest</span>
+<span class="time" style="color:#4ade80">Ends in 4d 2h</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#c9a227">PACK</span>
+<span class="name">Enhance Gear</span>
+<span class="time" style="color:#4ade80">Ends in 4d 2h</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#c9a227">PACK</span>
+<span class="name">Master's Collection</span>
+<span class="time" style="color:#3b82f6">Ends in 1d 2h M</span>
+</div>
+<div class="progress"><div class="bar blue" style="width:70%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Kingdom of Power</span>
+<span class="time" style="color:#ef4444">Active</span>
+</div>
+<div class="progress"><div class="bar red" style="width:90%"></div></div>
 
 </div>
 
 <div class="events">
 <h2>Upcoming</h2>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Mystic Divination</span><span class="time">Starts in 1d 2h M</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Armament Competition</span><span class="time">Starts in 1d 2h</span></div>
-<div class="event"><span class="badge" style="color:#c9a227">PACK</span><span class="name">Conqueror Pack</span><span class="time">Starts in 2h 35m</span></div>
-<div class="event"><span class="badge" style="color:#c9a227">PACK</span><span class="name">Hall of Heroes</span><span class="time">Starts in 3d 2h H</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Strongest Governor</span><span class="time">Starts in 4d 2h</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Wavebound Voyage</span><span class="time">Starts in 5d 2h</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Champagne Fair</span><span class="time">Starts in 11d 2h H</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Castle Battle</span><span class="time">Starts in 9d 14h</span></div>
-<div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Flamedragon Tyrant</span><span class="time">Starts in 9d 14h</span></div>
-<div class="event"><span class="badge" style="color:#c9a227">PACK</span><span class="name">Hall of Governors</span><span class="time">Starts in 8d 2h H</span></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Mystic Divination</span>
+<span class="time" style="color:#3b82f6">Starts in 1d 2h M</span>
+</div>
+<div class="progress"><div class="bar blue" style="width:70%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Armament Competition</span>
+<span class="time" style="color:#3b82f6">Starts in 1d 2h</span>
+</div>
+<div class="progress"><div class="bar blue" style="width:70%"></div></div>
+<div class="event">
+<span class="badge" style="color:#c9a227">PACK</span>
+<span class="name">Conqueror Pack</span>
+<span class="time" style="color:#ef4444">Starts in 2h 31m</span>
+</div>
+<div class="progress"><div class="bar red" style="width:90%"></div></div>
+<div class="event">
+<span class="badge" style="color:#c9a227">PACK</span>
+<span class="name">Hall of Heroes</span>
+<span class="time" style="color:#4ade80">Starts in 3d 2h H</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Strongest Governor</span>
+<span class="time" style="color:#4ade80">Starts in 4d 2h</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Wavebound Voyage</span>
+<span class="time" style="color:#4ade80">Starts in 5d 2h</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Champagne Fair</span>
+<span class="time" style="color:#4ade80">Starts in 11d 2h H</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Castle Battle</span>
+<span class="time" style="color:#4ade80">Starts in 9d 14h</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#4ade80">EVENT</span>
+<span class="name">Flamedragon Tyrant</span>
+<span class="time" style="color:#4ade80">Starts in 9d 14h</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
+<div class="event">
+<span class="badge" style="color:#c9a227">PACK</span>
+<span class="name">Hall of Governors</span>
+<span class="time" style="color:#4ade80">Starts in 8d 2h H</span>
+</div>
+<div class="progress"><div class="bar green" style="width:40%"></div></div>
 
 </div>
 
-<footer>Last updated 09 December 2026, 21:24 UTC · Next ~22:24 UTC</footer>
+<footer>Last updated 09 December 2026, 21:28 UTC · Next ~22:28 UTC</footer>
 </div>
 </body>
 </html>
