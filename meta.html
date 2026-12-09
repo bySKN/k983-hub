@@ -190,29 +190,90 @@
 
   <div id="gen8">
     <section>
-      <h2>Gen 8 Preview</h2>
+      <h2>Upgrade Priority</h2>
       <div class="card">
-        <div class="variant">F2P Priority</div>
+        <div class="variant">F2P</div>
         <div class="heroes">Diego → Luna</div>
-        <div class="note">Diego is the Hero Roulette hero (most accessible). Luna is the strongest offensive / Bear option (Driving Light +25% Squad Attack, good Archer damage). Liz is mainly for dedicated garrison players (60/40).</div>
+        <div class="note">Diego is the Hero Roulette hero and the most accessible Gen 8 target. Luna is the strongest offensive / Bear option (Driving Light +25% Squad Attack). Liz is mainly for dedicated garrison players.</div>
       </div>
       <div class="card">
-        <div class="variant">Spender Priority</div>
+        <div class="variant">Spender</div>
         <div class="heroes">Luna · Diego · Liz</div>
-        <div class="note">Luna is the highest-impact offensive upgrade (Bear + Rallies, expected to outperform Yang). Diego for Infantry flexibility. Liz only if you actively lead garrisons.</div>
+        <div class="note">Luna is the highest-impact offensive upgrade (Bear + Rallies). Diego for Infantry flexibility. Liz only if you actively lead garrisons. Max Widgets on your main Rally Lead.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Attack</h2>
+      <div class="card">
+        <div class="variant">Standard</div>
+        <div class="heroes">Diego · Ava · Luna <span class="ratio">50 / 0 / 50</span></div>
+        <div class="note">Projected 50/50 Infantry-Archer setup. Diego provides frontline and Lethality support. Luna delivers consistent Archer damage and Squad Attack.</div>
       </div>
       <div class="card">
-        <div class="variant">Bear Outlook</div>
-        <div class="heroes">Luna · Ava · Amadeus / Diego</div>
-        <div class="note">Luna (Archer) as lead or strong joiner. Ava (Cavalry) and Amadeus or Diego (Infantry) fill the other classes. One class per formation. Many players keep Ava until Luna is sufficiently starred. Diego is not a primary Bear lead.</div>
+        <div class="variant">Hybrid</div>
+        <div class="heroes">Diego · Liz · Luna <span class="ratio">40 / 20 / 40</span></div>
+        <div class="note">If you invest in Liz for mixed utility. One class per formation.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Defense / Garrison</h2>
+      <div class="card">
+        <div class="heroes">Diego · Liz · Sophia <span class="ratio">60 / 40 / 0</span></div>
+        <div class="note">Diego as Infantry anchor. Liz is built for 60/40 garrisons (Power Mix + Health). Sophia remains strong until better options.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Bear</h2>
+      <div class="card">
+        <div class="variant">With Amadeus</div>
+        <div class="heroes">Amadeus · Ava · Luna</div>
+        <div class="note">Luna replaces Yang as the Archer option. Driving Light (+25% Attack) + Arrowflash. Archer-heavy ratios still preferred.</div>
       </div>
       <div class="card">
-        <div class="variant">Calculated Skill Value</div>
-        <div class="note">
-          <strong>Luna</strong> (Archer): Driving Light = flat +25% Squad Attack (joiner value equal to Amane). Arrowflash = +50% Archer damage on attacks. Woodland Vengeance ≈ effective ~25% enemy Attack reduction. Highest offensive ceiling.<br><br>
-          <strong>Diego</strong> (Infantry): Defensive Guidance = +15% Defense / +10% Health. Cold Frost = +25% Lethality. Piercing Aura = 50% chance for +50% damage. Strong hybrid, but first skill is defensive.<br><br>
-          <strong>Liz</strong> (Cavalry): Alloyed Agent = 50% chance for +50% Lethality (inconsistent). Vitalis Potion = +25% Health. Horsemaster = Cavalry-specific. Best for 60/40 garrisons, weak as Bear joiner.
-        </div>
+        <div class="variant">Without Amadeus</div>
+        <div class="heroes">Diego · Ava · Luna</div>
+        <div class="note">Diego as Infantry lead. Luna as primary damage. Ava provides Cavalry utility. One class per formation.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Joiner</h2>
+      <div class="note" style="margin-bottom:1rem;">Only the first Expedition skill of the hero in <strong>slot 1</strong> counts. Use different strong joiners across multiple marches when possible.</div>
+
+      <div class="card">
+        <div class="variant">Attack / Bear – Best Slot 1 Heroes</div>
+        <ol>
+          <li>Luna (+25% Squad Attack)</li>
+          <li>Amadeus (+25% Lethality)</li>
+          <li>Chenko (+25% Lethality)</li>
+          <li>Yeonwoo (+25% Lethality)</li>
+          <li>Amane (+25% Attack)</li>
+          <li>Diego (hybrid, first skill defensive)</li>
+        </ol>
+        <div class="note">Luna becomes a top-tier Attack joiner once 4★. Put the highest available hero from this list in slot 1.</div>
+      </div>
+
+      <div class="card">
+        <div class="variant">Defense – Best Slot 1 Heroes</div>
+        <ol>
+          <li>Diego (+15% Defense / +10% Health)</li>
+          <li>Saul (Defense + Health)</li>
+          <li>Gordon (+25% Health)</li>
+          <li>Liz (Health / garrison)</li>
+          <li>Charles (Enemy Lethality Down)</li>
+          <li>Triton</li>
+        </ol>
+        <div class="note">Diego is a strong defensive joiner. Liz is better as garrison lead than pure joiner.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Notes</h2>
+      <div class="card ssr-list">
+        Forecast based on Gen 8 skill data from Kingshot.net and Optimizer. One class per formation. Luna has the highest offensive ceiling. Diego is the accessible Infantry upgrade. Liz is specialized for 60/40 garrisons. Values projected from current skill numbers.
       </div>
     </section>
   </div>
@@ -234,7 +295,7 @@ function toggleView() {
     gen7.style.display = 'none';
     gen8.style.display = 'block';
     btn.textContent = 'Gen 7 Meta';
-    subtitle.textContent = 'Generation 8 Forecast · Community Preview';
+    subtitle.textContent = 'Generation 8 Forecast · One class per formation';
   } else {
     gen7.style.display = 'block';
     gen8.style.display = 'none';
