@@ -88,6 +88,18 @@
     font-size: 0.9rem;
   }
   .forecast strong { color: var(--gold); }
+  .forecast-btn {
+    display: inline-block;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-top: 0.6rem;
+  }
+  #gen8 { display: none; }
 </style>
 </head>
 <body>
@@ -102,9 +114,29 @@
   </div>
 
   <div class="forecast">
-    <strong>Forecast:</strong> Generation 8 (Luna · Liz · Diego) is expected around Day 530–540.  
-    A full recalculation of this page will be prepared approximately 5 days before the unlock.
+    <strong>Forecast:</strong> Generation 8 (Luna · Liz · Diego) is already live on some kingdoms.  
+    A full recalculation of this page will be prepared approximately 5 days before the unlock on Kingdom 983.
+    <button class="forecast-btn" onclick="document.getElementById('gen8').style.display='block'; this.style.display='none';">Show Gen 8 Preview</button>
   </div>
+
+  <section id="gen8">
+    <h2>Gen 8 Preview (Community)</h2>
+    <div class="card">
+      <div class="variant">F2P Priority</div>
+      <div class="heroes">Diego → Luna</div>
+      <div class="note">Diego is the Hero Roulette hero and the most accessible Gen 8 target. Luna is the strongest offensive / Bear option (Driving Light +25% Squad Attack, good Archer damage). Liz is mainly for dedicated garrison players.</div>
+    </div>
+    <div class="card">
+      <div class="variant">Spender Priority</div>
+      <div class="heroes">Luna · Diego · Liz</div>
+      <div class="note">Luna is the highest-impact offensive upgrade (Bear + Rallies). Diego for Infantry flexibility. Liz only if you actively lead garrisons.</div>
+    </div>
+    <div class="card">
+      <div class="variant">Bear / Attack Outlook</div>
+      <div class="heroes">Luna · Ava · Yang / Diego</div>
+      <div class="note">Luna is expected to be a strong Bear joiner and potential rally lead. Many players keep Ava and Yang until Luna is sufficiently starred. Diego is useful as an Infantry option but not a primary Bear lead.</div>
+    </div>
+  </section>
 
   <section>
     <h2>Upgrade Priority</h2>
