@@ -1,4 +1,4 @@
-"""Event updater that preserves full K983 hub design with timeline line and meta link."""
+"""Event updater with progress bars and colored timers."""
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
@@ -78,6 +78,20 @@ def get_next_unlock(today):
             return u["name"], u["date"].strftime("%d %b %Y")
     return "Gen 8", "1 Mar 2027"
 
+def parse_timing(timing):
+    """Extract hours from timing string for progress bar."""
+    m = re.search(r"(\d+)d", timing)
+    days = int(m.group(1)) if m else 0
+    m = re.search(r"(\d+)h", timing)
+    hours = int(m.group(1)) if m else 0
+    total = days * 24 + hours
+    if total < 12:
+        return "red", min(90, 100 - total * 5)
+    elif total < 48:
+        return "blue", min(70, 50 + total)
+    else:
+        return "green", min(40, 20 + total // 2)
+
 def main():
     now = datetime.now(timezone.utc)
     timestamp = now.strftime("%d %B %Y, %H:%M UTC")
@@ -98,7 +112,6 @@ def main():
 
     unlock_name, unlock_date = get_next_unlock(today)
     
-    # Timeline items
     timeline = [
         ("Alliance Brawl", "07 Dec", True),
         ("Strongest Gov", "14 Dec", False),
@@ -113,13 +126,21 @@ def main():
         cls = "tl-point active" if active else "tl-point"
         tl_html += f'<div class="{cls}"><div class="dot"></div><div class="tl-label">{name}</div><div class="tl-sub">{date}</div></div>'
 
-    # Event rows
     now_rows = ""
     upcoming_rows = ""
     for name, timing, typ in events:
         badge = "PACK" if typ == "pack" else "EVENT"
-        color = "#c9a227" if typ == "pack" else "#4ade80"
-        row = f'<div class="event"><span class="badge" style="color:{color}">{badge}</span><span class="name">{name}</span><span class="time">{timing}</span></div>'
+        badge_color = "#c9a227" if typ == "pack" else "#4ade80"
+        bar_color, bar_width = parse_timing(timing)
+        time_color = "#ef4444" if bar_color == "red" else ("#3b82f6" if bar_color == "blue" else "#4ade80")
+        
+        row = f'''<div class="event">
+<span class="badge" style="color:{badge_color}">{badge}</span>
+<span class="name">{name}</span>
+<span class="time" style="color:{time_color}">{timing}</span>
+</div>
+<div class="progress"><div class="bar {bar_color}" style="width:{bar_width}%"></div></div>'''
+        
         if "Ends" in timing or "Active" in timing:
             now_rows += row + '\n'
         else:
@@ -158,7 +179,12 @@ h1 {{ font-family:'Space Grotesk',sans-serif; font-size:clamp(2.5rem,8vw,3.5rem)
 .event {{ display:flex; align-items:center; gap:0.5rem; padding:0.35rem 0; }}
 .badge {{ font-size:0.55rem; font-weight:600; width:42px; }}
 .name {{ flex:1; font-size:0.85rem; }}
-.time {{ color:var(--muted); font-size:0.75rem; }}
+.time {{ font-size:0.75rem; font-weight:500; }}
+.progress {{ height:3px; background:#1a1a1a; border-radius:2px; margin:0 0 0.4rem; overflow:hidden; }}
+.progress .bar {{ height:100%; border-radius:2px; }}
+.bar.red {{ background:#ef4444; }}
+.bar.blue {{ background:#3b82f6; }}
+.bar.green {{ background:#4ade80; }}
 footer {{ text-align:center; color:var(--muted); font-size:0.65rem; margin-top:1.5rem; }}
 </style>
 </head>
