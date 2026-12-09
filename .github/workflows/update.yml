@@ -2,8 +2,12 @@ name: Update K983 Hub
 
 on:
   schedule:
-    # Every 30 minutes
-    - cron: '*/30 * * * *'
+    # Irregular times to avoid fixed patterns
+    - cron: '7 * * * *'      # :07 every hour
+    - cron: '23 * * * *'     # :23 every hour
+    - cron: '41 * * * *'     # :41 every hour
+    - cron: '11 3 * * *'     # extra at 03:11
+    - cron: '47 15 * * *'    # extra at 15:47
   workflow_dispatch:
 
 jobs:
