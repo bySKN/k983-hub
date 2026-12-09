@@ -92,26 +92,26 @@
     min-width: max-content;
     padding: 0.5rem 0;
   }
-  .tl-item {
+  .tl-point {
     text-align: center;
-    min-width: 90px;
+    min-width: 80px;
   }
-  .tl-item .dot {
+  .tl-point.active .tl-dot {
+    background: #4ade80;
+  }
+  .tl-dot {
     width: 10px;
     height: 10px;
     background: #333;
     border-radius: 50%;
     margin: 0 auto 0.4rem;
   }
-  .tl-item.active .dot {
-    background: #4ade80;
-  }
-  .tl-item .name {
-    font-size: 0.8rem;
+  .tl-label {
+    font-size: 0.75rem;
     font-weight: 500;
   }
-  .tl-item .date {
-    font-size: 0.7rem;
+  .tl-sub {
+    font-size: 0.65rem;
     color: var(--muted);
   }
   .progress {
@@ -128,10 +128,10 @@
   .bar.red { background: #ef4444; }
   .bar.blue { background: #3b82f6; }
   .bar.green { background: #4ade80; }
-  .section {
+  .events-list {
     margin: 1.5rem 0;
   }
-  .section h2 {
+  .events-list h2 {
     font-family: 'Space Grotesk', sans-serif;
     font-size: 1.1rem;
     margin-bottom: 0.8rem;
@@ -178,13 +178,12 @@
       </div>
       <div class="tile">
         <label>KvK</label>
-        <div class="val">Prep</div>
-        <div class="sub">19 Dec</div>
+        <div class="val">11/14 · 8/14</div>
+        <div class="sub">Next 02 Jan</div>
       </div>
       <div class="tile">
         <label>Transfer</label>
-        <div class="val">Closed</div>
-        <div class="sub">Next: TBD</div>
+        <div class="val gold">Jan 3–9</div>
       </div>
       <div class="tile">
         <label>Server</label>
@@ -196,51 +195,35 @@
 
   <div class="timeline">
     <div class="tl-line">
-      <div class="tl-item active"><div class="dot"></div><div class="name">Alliance Brawl</div><div class="date">7 Dec</div></div>
-      <div class="tl-item"><div class="dot"></div><div class="name">Strongest Gov</div><div class="date">14 Dec</div></div>
-      <div class="tl-item"><div class="dot"></div><div class="name">Castle Battle</div><div class="date">19 Dec</div></div>
-      <div class="tl-item"><div class="dot"></div><div class="name">Flamedragon</div><div class="date">20 Dec</div></div>
+      <div class="tl-point active"><div class="tl-dot"></div><div class="tl-label">Alliance Brawl</div><div class="tl-sub">07 Dec</div></div>
+      <div class="tl-point"><div class="tl-dot"></div><div class="tl-label">Strongest Governor</div><div class="tl-sub">14 Dec</div></div>
+      <div class="tl-point"><div class="tl-dot"></div><div class="tl-label">Castle Battle</div><div class="tl-sub">19 Dec</div></div>
+      <div class="tl-point"><div class="tl-dot"></div><div class="tl-label">Flamedragon Tyrant</div><div class="tl-sub">20 Dec</div></div>
+      <div class="tl-point"><div class="tl-dot"></div><div class="tl-label">KvK</div><div class="tl-sub">02 Jan</div></div>
+      <div class="tl-point"><div class="tl-dot"></div><div class="tl-label">Transfer</div><div class="tl-sub">Jan 3–9</div></div>
+      <div class="tl-point"><div class="tl-dot"></div><div class="tl-label">Advanced Truegold</div><div class="tl-sub">18 Jan</div></div>
     </div>
   </div>
 
-  <div class="section">
+  <div class="events-list">
     <h2>Now & Ending Soon</h2>
-    <div class="event">
-      <span class="badge" style="color:#4ade80">EVENT</span>
-      <span class="name">Kingdom of Power</span>
-      <span class="time">Ends in 6h</span>
-    </div>
+    <div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Armament Competition</span><span class="time">Ends in 6h</span></div>
     <div class="progress"><div class="bar red" style="width:22%"></div></div>
-    <div class="event">
-      <span class="badge" style="color:#4ade80">EVENT</span>
-      <span class="name">Armament Competition</span>
-      <span class="time">Ends in 1d 6h</span>
-    </div>
+    <div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Kingdom of Power</span><span class="time">Ends in 1d 6h</span></div>
     <div class="progress"><div class="bar blue" style="width:38%"></div></div>
-    <div class="event">
-      <span class="badge" style="color:#c9a227">PACK</span>
-      <span class="name">Hall of Heroes</span>
-      <span class="time">Ends in 1d 6h</span>
-    </div>
+    <div class="event"><span class="badge" style="color:#c9a227">PACK</span><span class="name">Hall of Heroes</span><span class="time">Ends in 1d 6h</span></div>
     <div class="progress"><div class="bar blue" style="width:38%"></div></div>
   </div>
 
-  <div class="section">
+  <div class="events-list">
     <h2>Upcoming</h2>
-    <div class="event">
-      <span class="badge" style="color:#4ade80">EVENT</span>
-      <span class="name">Call of the Sovereign</span>
-      <span class="time">Starts in 6h</span>
-    </div>
-    <div class="event">
-      <span class="badge" style="color:#4ade80">EVENT</span>
-      <span class="name">Flamedragon Tyrant</span>
-      <span class="time">Starts in 11d</span>
-    </div>
+    <div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Call of the Sovereign</span><span class="time">Starts in 6h</span></div>
+    <div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Flamedragon Tyrant</span><span class="time">Starts in 11d</span></div>
+    <div class="event"><span class="badge" style="color:#4ade80">EVENT</span><span class="name">Strongest Governor</span><span class="time">Starts in 5d</span></div>
   </div>
 
   <footer>
-    <a href="meta.html">Meta</a> · Last updated 09 December 2026, 17:48 UTC · Next ~18:48 UTC
+    <a href="meta.html">Meta</a> · Last updated 09 December 2026, 17:52 UTC · Next ~18:52 UTC
   </footer>
 </div>
 </body>
