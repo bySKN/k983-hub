@@ -32,17 +32,20 @@
     letter-spacing: -0.5px;
   }
   .subtitle { color: var(--muted); margin-top: 0.3rem; font-size: 0.95rem; }
-  .nav { text-align: center; margin: 1.5rem 0 2rem; }
-  .nav a {
+  .nav { text-align: center; margin: 1.5rem 0 2rem; display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; }
+  .nav a, .nav button {
     color: var(--gold);
     text-decoration: none;
     font-weight: 500;
     border: 1px solid #2a2a2a;
+    background: transparent;
     padding: 0.4rem 1rem;
     border-radius: 999px;
     font-size: 0.9rem;
+    cursor: pointer;
+    font-family: inherit;
   }
-  .nav a:hover { background: #111; }
+  .nav a:hover, .nav button:hover { background: #111; }
   section { margin-bottom: 2.5rem; }
   h2 {
     font-family: 'Space Grotesk', sans-serif;
@@ -79,26 +82,7 @@
   }
   ol { margin-left: 1.2rem; }
   li { margin-bottom: 0.35rem; }
-  .forecast {
-    background: #111;
-    border: 1px solid #2a2a2a;
-    border-radius: 10px;
-    padding: 1rem;
-    margin-bottom: 1.5rem;
-    font-size: 0.9rem;
-  }
-  .forecast strong { color: var(--gold); }
-  .forecast-btn {
-    display: inline-block;
-    background: transparent;
-    border: 1px solid var(--gold);
-    color: var(--gold);
-    padding: 0.4rem 1rem;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    margin-top: 0.6rem;
-  }
+  #gen7 { }
   #gen8 { display: none; }
 </style>
 </head>
@@ -106,125 +90,124 @@
 <div class="wrap">
   <header>
     <h1>K983 Meta</h1>
-    <div class="subtitle">Generation 7 · Rally Lead with maxed Widgets · One class per formation</div>
+    <div class="subtitle" id="subtitle">Generation 7 · Rally Lead with maxed Widgets · One class per formation</div>
   </header>
 
   <div class="nav">
     <a href="./">← Back to Events</a>
+    <button id="forecastBtn" onclick="toggleView()">Gen 8 Forecast</button>
   </div>
 
-  <div class="forecast">
-    <strong>Forecast:</strong> Generation 8 (Luna · Liz · Diego) is already live on some kingdoms.  
-    A full recalculation of this page will be prepared approximately 5 days before the unlock on Kingdom 983.
-    <button class="forecast-btn" id="forecastBtn" onclick="toggleGen8()">Show Gen 8 Preview</button>
+  <div id="gen7">
+    <section>
+      <h2>Upgrade Priority</h2>
+      <div class="card">
+        <div class="variant">F2P</div>
+        <div class="heroes">Wee & Woo</div>
+        <div class="note">Wee & Woo are the only Gen 7 hero on Hero Roulette and the most realistic target without spending. Ava can be slowly built with Mythic General Shards (Hall of Heroes) if you have them, and is stronger for Bear and rallies. Charles is primarily event/paid and mainly useful for pure defense — not a priority for most F2P accounts.</div>
+      </div>
+      <div class="card">
+        <div class="variant">Spender</div>
+        <div class="heroes">Ava · Charles · Wee & Woo</div>
+        <div class="note">Ava is the strongest overall Gen 7 upgrade for rallies and Bear. Charles for defense if your alliance uses you for garrisons. Max Widgets on your main Rally Lead.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Attack</h2>
+      <div class="card">
+        <div class="variant">Standard</div>
+        <div class="heroes">Charles · Ava · Yang <span class="ratio">50 / 20 / 30</span></div>
+        <div class="note">Reliable and balanced. Ava’s Color Storm (+15% Rally Lethality) + Defense Down is excellent. Charles gives durability, Yang adds Archer pressure.</div>
+      </div>
+      <div class="card">
+        <div class="variant">Bonus / High Variance</div>
+        <div class="heroes">Charles · Petra · Yang <span class="ratio">45 / 25 / 30</span></div>
+        <div class="note">Petra (Cavalry) instead of Ava. Her Evil Eye (50% chance for +50% enemy Damage Taken) and The Favor (50% Attack) create high ceiling. When the procs hit, this can punish strong opponents. Less consistent than the Ava setup — use when you want the variance upside.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Defense / Garrison</h2>
+      <div class="card">
+        <div class="heroes">Charles · Sophia · Wee & Woo <span class="ratio">60 / 40 / 0</span></div>
+        <div class="note">Heavy Infantry frontline. Charles is the strongest pure defensive anchor of Gen 7. Sophia and Wee & Woo provide supporting utility.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Bear</h2>
+      <div class="card">
+        <div class="variant">With Amadeus</div>
+        <div class="heroes">Amadeus · Ava · Yang</div>
+        <div class="note">Amadeus remains one of the strongest Bear leads (+25% Lethality + offensive Rally Widget). Ava and Yang amplify damage. Archer-heavy ratios usually best.</div>
+      </div>
+      <div class="card">
+        <div class="variant">Without Amadeus</div>
+        <div class="heroes">Ava · Yang · Wee & Woo</div>
+        <div class="note">Ava as lead (Enemy Defense Down + Rally Lethality). Yang and Wee & Woo provide strong Archer damage. Archer-heavy ratios still recommended. Slightly lower ceiling than Amadeus, but fully accessible without spending.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Joiner</h2>
+      <div class="note" style="margin-bottom:1rem;">Only the first Expedition skill of the hero in <strong>slot 1</strong> counts. Use different strong joiners across multiple marches when possible — diversity is often better than sending the same hero every time. Up to 4 joiner skills are selected per rally/garrison.</div>
+
+      <div class="card">
+        <div class="variant">Attack / Bear – Best Slot 1 Heroes</div>
+        <ol>
+          <li>Amadeus (+25% Lethality)</li>
+          <li>Chenko (+25% Lethality)</li>
+          <li>Yeonwoo (+25% Lethality)</li>
+          <li>Amane (+25% Attack, different stacking)</li>
+          <li>Wee & Woo (Attack + Lethality)</li>
+          <li>Ava (Enemy Defense Down)</li>
+        </ol>
+        <div class="note">Put the highest available hero from this list in slot 1. The other two heroes in your march are mainly for troop capacity.</div>
+      </div>
+
+      <div class="card">
+        <div class="variant">Defense – Best Slot 1 Heroes</div>
+        <ol>
+          <li>Saul (Defense + Health)</li>
+          <li>Gordon (+25% Health)</li>
+          <li>Howard (Damage Taken reduction)</li>
+          <li>Charles (Enemy Lethality Down)</li>
+          <li>Triton</li>
+          <li>Alcar</li>
+        </ol>
+        <div class="note">Use these when reinforcing structures or holding. Older Epic heroes like Gordon and Howard remain very strong for pure defense.</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Notes</h2>
+      <div class="card ssr-list">
+        All heroes (SSR, Epic and Rare) were considered. Recommendations prioritize maxed Widgets on the Rally Lead and the strength of the first Expedition skill for joiners. Only one hero per class per formation. Gear is player-specific. Sources cross-checked across multiple community guides.
+      </div>
+    </section>
   </div>
 
-  <section id="gen8">
-    <h2>Gen 8 Preview (Community)</h2>
-    <div class="card">
-      <div class="variant">F2P Priority</div>
-      <div class="heroes">Diego → Luna</div>
-      <div class="note">Diego is the Hero Roulette hero and the most accessible Gen 8 target. Luna is the strongest offensive / Bear option (Driving Light +25% Squad Attack). Liz is mainly for dedicated garrison players.</div>
-    </div>
-    <div class="card">
-      <div class="variant">Spender Priority</div>
-      <div class="heroes">Luna · Diego · Liz</div>
-      <div class="note">Luna is the highest-impact offensive upgrade (Bear + Rallies). Diego for Infantry flexibility. Liz only if you actively lead garrisons.</div>
-    </div>
-    <div class="card">
-      <div class="variant">Bear Outlook</div>
-      <div class="heroes">Luna · Ava · Amadeus / Diego</div>
-      <div class="note">Luna (Archer) as lead or strong joiner. Ava (Cavalry) and Amadeus or Diego (Infantry) fill the other classes. One class per formation. Many players keep Ava until Luna is sufficiently starred.</div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Upgrade Priority</h2>
-    <div class="card">
-      <div class="variant">F2P</div>
-      <div class="heroes">Wee & Woo</div>
-      <div class="note">Wee & Woo are the only Gen 7 hero on Hero Roulette and the most realistic target without spending. Ava can be slowly built with Mythic General Shards (Hall of Heroes) if you have them, and is stronger for Bear and rallies. Charles is primarily event/paid and mainly useful for pure defense — not a priority for most F2P accounts.</div>
-    </div>
-    <div class="card">
-      <div class="variant">Spender</div>
-      <div class="heroes">Ava · Charles · Wee & Woo</div>
-      <div class="note">Ava is the strongest overall Gen 7 upgrade for rallies and Bear. Charles for defense if your alliance uses you for garrisons. Max Widgets on your main Rally Lead.</div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Attack</h2>
-    <div class="card">
-      <div class="variant">Standard</div>
-      <div class="heroes">Charles · Ava · Yang <span class="ratio">50 / 20 / 30</span></div>
-      <div class="note">Reliable and balanced. Ava’s Color Storm (+15% Rally Lethality) + Defense Down is excellent. Charles gives durability, Yang adds Archer pressure.</div>
-    </div>
-    <div class="card">
-      <div class="variant">Bonus / High Variance</div>
-      <div class="heroes">Charles · Petra · Yang <span class="ratio">45 / 25 / 30</span></div>
-      <div class="note">Petra (Cavalry) instead of Ava. Her Evil Eye (50% chance for +50% enemy Damage Taken) and The Favor (50% Attack) create high ceiling. When the procs hit, this can punish strong opponents. Less consistent than the Ava setup — use when you want the variance upside.</div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Defense / Garrison</h2>
-    <div class="card">
-      <div class="heroes">Charles · Sophia · Wee & Woo <span class="ratio">60 / 40 / 0</span></div>
-      <div class="note">Heavy Infantry frontline. Charles is the strongest pure defensive anchor of Gen 7. Sophia and Wee & Woo provide supporting utility.</div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Bear</h2>
-    <div class="card">
-      <div class="variant">With Amadeus</div>
-      <div class="heroes">Amadeus · Ava · Yang</div>
-      <div class="note">Amadeus remains one of the strongest Bear leads (+25% Lethality + offensive Rally Widget). Ava and Yang amplify damage. Archer-heavy ratios usually best.</div>
-    </div>
-    <div class="card">
-      <div class="variant">Without Amadeus</div>
-      <div class="heroes">Ava · Yang · Wee & Woo</div>
-      <div class="note">Ava as lead (Enemy Defense Down + Rally Lethality). Yang and Wee & Woo provide strong Archer damage. Archer-heavy ratios still recommended. Slightly lower ceiling than Amadeus, but fully accessible without spending.</div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Joiner</h2>
-    <div class="note" style="margin-bottom:1rem;">Only the first Expedition skill of the hero in <strong>slot 1</strong> counts. Use different strong joiners across multiple marches when possible — diversity is often better than sending the same hero every time. Up to 4 joiner skills are selected per rally/garrison.</div>
-
-    <div class="card">
-      <div class="variant">Attack / Bear – Best Slot 1 Heroes</div>
-      <ol>
-        <li>Amadeus (+25% Lethality)</li>
-        <li>Chenko (+25% Lethality)</li>
-        <li>Yeonwoo (+25% Lethality)</li>
-        <li>Amane (+25% Attack, different stacking)</li>
-        <li>Wee & Woo (Attack + Lethality)</li>
-        <li>Ava (Enemy Defense Down)</li>
-      </ol>
-      <div class="note">Put the highest available hero from this list in slot 1. The other two heroes in your march are mainly for troop capacity.</div>
-    </div>
-
-    <div class="card">
-      <div class="variant">Defense – Best Slot 1 Heroes</div>
-      <ol>
-        <li>Saul (Defense + Health)</li>
-        <li>Gordon (+25% Health)</li>
-        <li>Howard (Damage Taken reduction)</li>
-        <li>Charles (Enemy Lethality Down)</li>
-        <li>Triton</li>
-        <li>Alcar</li>
-      </ol>
-      <div class="note">Use these when reinforcing structures or holding. Older Epic heroes like Gordon and Howard remain very strong for pure defense.</div>
-    </div>
-  </section>
-
-  <section>
-    <h2>Notes</h2>
-    <div class="card ssr-list">
-      All heroes (SSR, Epic and Rare) were considered. Recommendations prioritize maxed Widgets on the Rally Lead and the strength of the first Expedition skill for joiners. Only one hero per class per formation. Gear is player-specific. Sources cross-checked across multiple community guides.
-    </div>
-  </section>
+  <div id="gen8">
+    <section>
+      <h2>Gen 8 Preview (Community)</h2>
+      <div class="card">
+        <div class="variant">F2P Priority</div>
+        <div class="heroes">Diego → Luna</div>
+        <div class="note">Diego is the Hero Roulette hero and the most accessible Gen 8 target. Luna is the strongest offensive / Bear option (Driving Light +25% Squad Attack). Liz is mainly for dedicated garrison players.</div>
+      </div>
+      <div class="card">
+        <div class="variant">Spender Priority</div>
+        <div class="heroes">Luna · Diego · Liz</div>
+        <div class="note">Luna is the highest-impact offensive upgrade (Bear + Rallies). Diego for Infantry flexibility. Liz only if you actively lead garrisons.</div>
+      </div>
+      <div class="card">
+        <div class="variant">Bear Outlook</div>
+        <div class="heroes">Luna · Ava · Amadeus / Diego</div>
+        <div class="note">Luna (Archer) as lead or strong joiner. Ava (Cavalry) and Amadeus or Diego (Infantry) fill the other classes. One class per formation. Many players keep Ava until Luna is sufficiently starred.</div>
+      </div>
+    </section>
+  </div>
 
   <footer>
     Recommendations based on public skill data and community testing.<br>
@@ -233,15 +216,22 @@
 </div>
 
 <script>
-function toggleGen8() {
-  const el = document.getElementById('gen8');
+function toggleView() {
+  const gen7 = document.getElementById('gen7');
+  const gen8 = document.getElementById('gen8');
   const btn = document.getElementById('forecastBtn');
-  if (el.style.display === 'none' || el.style.display === '') {
-    el.style.display = 'block';
-    btn.textContent = 'Hide Gen 8 Preview';
+  const subtitle = document.getElementById('subtitle');
+
+  if (gen8.style.display === 'none' || gen8.style.display === '') {
+    gen7.style.display = 'none';
+    gen8.style.display = 'block';
+    btn.textContent = 'Gen 7 Meta';
+    subtitle.textContent = 'Generation 8 Forecast · Community Preview';
   } else {
-    el.style.display = 'none';
-    btn.textContent = 'Show Gen 8 Preview';
+    gen7.style.display = 'block';
+    gen8.style.display = 'none';
+    btn.textContent = 'Gen 8 Forecast';
+    subtitle.textContent = 'Generation 7 · Rally Lead with maxed Widgets · One class per formation';
   }
 }
 </script>
