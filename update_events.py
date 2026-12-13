@@ -20,7 +20,7 @@ EVENT_NAMES = [
     "Alliance Brawl", "Merchant Empire", "Swordland Showdown", "Armament Competition",
     "Sanctuary Battle", "Call of the Sovereign", "Mystic Divination", "Wavebound Voyage",
     "Champagne Fair", "Officer Project", "Hero Ascension Fund", "Flamedragon Tyrant",
-    "Strongest Governor", "Castle Battle", "Alliance Mobilization"
+    "Strongest Governor", "Castle Battle", "Alliance Mobilization", "Imperial Consortium", "Governor Duel"
 ]
 
 PACK_NAMES = [
@@ -125,26 +125,19 @@ def main():
 
     events.sort(key=sort_key)
 
-    from datetime import date as date_type
-    today = now.date()
-    timeline_dates = [
-        ("Alliance Brawl", "07 Dec", date_type(2026, 12, 7)),
-        ("Strongest Gov", "14 Dec", date_type(2026, 12, 14)),
-        ("Castle Battle", "19 Dec", date_type(2026, 12, 19)),
-        ("Flamedragon", "20 Dec", date_type(2026, 12, 20)),
-        ("KvK", "02 Jan", date_type(2027, 1, 2)),
-        ("Transfer", "Jan 3–9", date_type(2027, 1, 3)),
-        ("Adv. Truegold", "18 Jan", date_type(2027, 1, 18)),
+    timeline = [
+        ("Alliance Brawl", "07 Dec", True),
+        ("Strongest Gov", "14 Dec", False),
+        ("Castle Battle", "19 Dec", False),
+        ("Flamedragon", "20 Dec", False),
+        ("KvK", "02 Jan", False),
+        ("Transfer", "Jan 3\u20139", False),
+        ("Adv. Truegold", "18 Jan", False),
     ]
-    # Active is the most recent past or today event
-    active_idx = 0
-    for i, (_, _, d) in enumerate(timeline_dates):
-        if d <= today:
-            active_idx = i
     tl_html = ""
-    for i, (name, label, d) in enumerate(timeline_dates):
-        cls = "tl-point active" if i == active_idx else "tl-point"
-        tl_html += f'<div class="{cls}"><div class="dot"></div><div class="tl-label">{name}</div><div class="tl-sub">{label}</div></div>'
+    for name, date, active in timeline:
+        cls = "tl-point active" if active else "tl-point"
+        tl_html += f'<div class="{cls}"><div class="dot"></div><div class="tl-label">{name}</div><div class="tl-sub">{date}</div></div>'
 
     now_rows = ""
     upcoming_rows = ""
