@@ -125,9 +125,9 @@ def main():
 
     events.sort(key=sort_key)
 
-    from datetime import date as date_type
+    from datetime import date as date_type, timedelta
     today = now.date()
-    timeline_dates = [
+    all_timeline = [
         ("Alliance Brawl", "07 Dec", date_type(2026, 12, 7)),
         ("Strongest Gov", "14 Dec", date_type(2026, 12, 14)),
         ("Castle Battle", "19 Dec", date_type(2026, 12, 19)),
@@ -136,6 +136,11 @@ def main():
         ("Transfer", "Jan 3–9", date_type(2027, 1, 3)),
         ("Adv. Truegold", "18 Jan", date_type(2027, 1, 18)),
     ]
+    # Keep only events that haven't ended (date + 1 day buffer) or are upcoming
+    timeline_dates = [(n, l, d) for n, l, d in all_timeline if d >= today - timedelta(days=1)]
+    if not timeline_dates:
+        timeline_dates = all_timeline[-3:]  # fallback
+    # Find active (most recent started)
     active_idx = 0
     for i, (_, _, d) in enumerate(timeline_dates):
         if d <= today:
